@@ -172,6 +172,24 @@
     return { clientes, erros };
   }
 
+  /** Situação da licença numa data ISO. Sem validade = licença permanente. Vencida: 15 dias de tolerância e depois só consulta. */
+  function licenca(lic, hoje) {
+    if (!lic.validade) return { estado: 'permanente', dias: null };
+    const d = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5, dias = d(lic.validade) - d(hoje);
+    return { estado: dias > 30 ? 'ativa' : dias >= 0 ? 'vencendo' : dias >= -15 ? 'tolerancia' : 'consulta', dias };
+  }
+
+  /** Aviso sobre o limite do ano, para o contador enviar ao cliente. null se não há mês lançado ou limite. */
+  function avisoLimite(cliente, ano, escritorio) {
+    const r = resumoAno(cliente, ano); if (!r.informados || !r.limite) return null;
+    const nome = String(cliente.contato || cliente.nome || '').trim().split(/\s+/)[0], sobra = r.limite - r.total;
+    return `Oi, ${nome}! Aqui é do escritório ${escritorio}.\n\nSeu faturamento de MEI em ${ano}, com ${r.informados} ${r.informados === 1 ? 'mês informado' : 'meses informados'}:\n\n` +
+      `Total: ${fmt(r.total)}\nLimite do ano: ${fmt(r.limite)}\n${sobra >= 0 ? 'Ainda cabe: ' + fmt(sobra) : 'Passou do limite em: ' + fmt(-sobra)}\n\n` +
+      (sobra < 0 ? 'Precisamos conversar sobre os próximos passos. Qual é o melhor horário para você?'
+        : r.faltando.length && r.projecao > r.limite ? `Se os outros meses seguirem a mesma média, o ano fecha perto de ${fmt(r.projecao)}, acima do limite. Vamos conversar antes que isso aconteça?`
+        : 'Se você espera um mês muito acima do normal, me avise para conferirmos o limite.');
+  }
+
   /** Só dígitos, com 55; null se não parecer telefone brasileiro. */
   function telefone(t) {
     let d = String(t || '').replace(/\D/g, '').replace(/^0+/, '');
@@ -179,6 +197,6 @@
     return /^55\d{10,11}$/.test(d) ? d : null;
   }
 
-  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone };
+  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone, licenca, avisoLimite };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MF = api;
 })(typeof window !== 'undefined' ? window : globalThis);

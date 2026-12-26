@@ -57,7 +57,7 @@ textarea.msg{min-height:210px}
 <nav class="abas" role="tablist" aria-label="Seções" id="abas"></nav>
 <main id="tela"></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="impressao"></div>
-<script>window.MF_LICENCA={"versao":"1.0.0","regras":"26/12/2026","id":"demo","escritorio":"Exemplo Contabilidade","demo":true};</script><script>/* Mês Fechado — motor de regras (sem DOM). Valores sempre em centavos inteiros. */
+<script>window.MF_LICENCA={"versao":"1.1.0","regras":"26/12/2026","id":"demo","escritorio":"Exemplo Contabilidade","demo":true};</script><script>/* Mês Fechado — motor de regras (sem DOM). Valores sempre em centavos inteiros. */
 (function (root) {
   'use strict';
 
@@ -231,6 +231,24 @@ textarea.msg{min-height:210px}
     return { clientes, erros };
   }
 
+  /** Situação da licença numa data ISO. Sem validade = licença permanente. Vencida: 15 dias de tolerância e depois só consulta. */
+  function licenca(lic, hoje) {
+    if (!lic.validade) return { estado: 'permanente', dias: null };
+    const d = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5, dias = d(lic.validade) - d(hoje);
+    return { estado: dias > 30 ? 'ativa' : dias >= 0 ? 'vencendo' : dias >= -15 ? 'tolerancia' : 'consulta', dias };
+  }
+
+  /** Aviso sobre o limite do ano, para o contador enviar ao cliente. null se não há mês lançado ou limite. */
+  function avisoLimite(cliente, ano, escritorio) {
+    const r = resumoAno(cliente, ano); if (!r.informados || !r.limite) return null;
+    const nome = String(cliente.contato || cliente.nome || '').trim().split(/\s+/)[0], sobra = r.limite - r.total;
+    return `Oi, ${nome}! Aqui é do escritório ${escritorio}.\n\nSeu faturamento de MEI em ${ano}, com ${r.informados} ${r.informados === 1 ? 'mês informado' : 'meses informados'}:\n\n` +
+      `Total: ${fmt(r.total)}\nLimite do ano: ${fmt(r.limite)}\n${sobra >= 0 ? 'Ainda cabe: ' + fmt(sobra) : 'Passou do limite em: ' + fmt(-sobra)}\n\n` +
+      (sobra < 0 ? 'Precisamos conversar sobre os próximos passos. Qual é o melhor horário para você?'
+        : r.faltando.length && r.projecao > r.limite ? `Se os outros meses seguirem a mesma média, o ano fecha perto de ${fmt(r.projecao)}, acima do limite. Vamos conversar antes que isso aconteça?`
+        : 'Se você espera um mês muito acima do normal, me avise para conferirmos o limite.');
+  }
+
   /** Só dígitos, com 55; null se não parecer telefone brasileiro. */
   function telefone(t) {
     let d = String(t || '').replace(/\D/g, '').replace(/^0+/, '');
@@ -238,16 +256,17 @@ textarea.msg{min-height:210px}
     return /^55\d{10,11}$/.test(d) ? d : null;
   }
 
-  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone };
+  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone, licenca, avisoLimite };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MF = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>(function () {
   'use strict';
-  const LIC = window.MF_LICENCA, CHAVE = 'mesfechado:' + LIC.id, MAX = LIC.demo ? 5 : Infinity;
+  const LIC = window.MF_LICENCA, CHAVE = 'mesfechado:' + LIC.id, MAX = LIC.demo ? 5 : LIC.max || Infinity;
   const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hoje = new Date(), pad = (n) => String(n).padStart(2, '0');
   const compAtual = hoje.getFullYear() + '-' + pad(hoje.getMonth() + 1);
+  const SIT = MF.licenca(LIC, compAtual + '-' + pad(hoje.getDate())), CHEIO = LIC.demo ? 'A demonstração aceita até 5 clientes.' : `Seu plano aceita até ${MAX} clientes MEI.`;
   const ABAS = [['mes', 'Fechamento do mês'], ['clientes', 'Clientes'], ['limite', 'Limite do ano'], ['dasn', 'DASN e relatórios'], ['t27', 'Transição 2027'], ['ajuda', 'Ajuda e backup']];
   let est = carregar(), aba = (ABAS.find(a => '#' + a[0] === location.hash) || ABAS[0])[0], comp = LIC.demo ? '2026-12' : compAtual, ano = LIC.demo ? 2026 : hoje.getFullYear();
 
@@ -265,14 +284,17 @@ textarea.msg{min-height:210px}
       return { id, nome, contato, cnpj: '', whatsapp: '', atividades, abertura, receitas, cobrancas: {} };
     };
     const s = (a, b) => ({ servico_sem: a * 100, servico_com: b * 100 }), k = (a, b) => ({ comercio_sem: a * 100, comercio_com: b * 100 });
-    return { v: 1, backup: null, clientes: [
-      c('d1', 'Exemplo Studio de Unhas', 'Carla', ['servico'], '2023-04', [4100, 3900, 4600, 4300, 5100, 4700, 4900, 5200, 5000, 5400, 5600, 0].map(v => v ? s(v, 0) : null)),
+    const L = [
+      c('d1', 'Exemplo Studio de Unhas', 'Carla', ['servico'], '2023-04', [4100, 3900, 4600, 4300, 5100, 4700, 4900, 5200, 5000, 5400, 5600, 5300].map(v => v ? s(v, 0) : null)),
       c('d2', 'Exemplo Marcenaria', 'Paulo', ['servico', 'industria'], '2021-02', [7200, 6900, 7800, 7400, 7900, 8100, 7600, 7300, 8000, 7700, 7900, 0].map(v => v ? { servico_sem: 90000, servico_com: 110000, industria_sem: (v - 3000) * 100, industria_com: 100000 } : null)),
-      c('d3', 'Exemplo Moda Fitness', 'Renata', ['comercio'], '2022-08', [8200, 8600, 9100, 8800, 9400, 9000, 9300, 8900, 9600, 9200, 9500, 0].map(v => v ? k(v - 1500, 1500) : null)),
+      c('d3', 'Exemplo Moda Fitness', 'Renata', ['comercio'], '2022-08', [8200, 8600, 9100, 8800, 9400, 9000, 9300, 8900, 9600, 9200, 9500, 9400].map(v => v ? k(v - 1500, 1500) : null)),
       c('d4', 'Exemplo Elétrica Residencial', 'Jorge', ['servico'], '2026-07', [5200, 5600, 6100, 6000, 6400, 0].map(v => v ? s(v - 2000, 2000) : null))
-    ] };
+    ];
+    L[1].cobrancas['2026-12'] = '2026-12-26';
+    return { v: 1, backup: null, clientes: L };
   }
   function avisar(t) { const o = $('#toast'); o.textContent = t; o.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(() => { o.hidden = true; }, 4500); }
+  const dataBR = (s) => String(s || '').split('-').reverse().join('/');
   const cli = (id) => est.clientes.find(c => c.id === id);
   const ordenados = () => [...est.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const ativosEm = (cp) => ordenados().filter(c => !c.abertura || c.abertura <= cp);
@@ -308,10 +330,10 @@ textarea.msg{min-height:210px}
       if (!est.clientes.length) return topo + vazio();
       const ord = ['acima20', 'acima', 'perto', 'ritmo', 'ok', 'sem'];
       const L = est.clientes.filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => [c, MF.resumoAno(c, ano)]).sort((a, b) => ord.indexOf(a[1].nivel) - ord.indexOf(b[1].nivel) || (b[1].uso || 0) - (a[1].uso || 0));
-      return topo + `<p class="dica" style="margin-bottom:14px">A projeção repete a média dos meses informados até dezembro. É uma estimativa para conversar com o cliente.</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Faturado</th><th class="d">Limite</th><th>Uso</th><th class="d">Projeção</th><th class="d">Meses</th></tr></thead><tbody>${L.map(([c, r]) => {
+      return topo + `<p class="dica" style="margin-bottom:14px">A projeção repete a média dos meses informados até dezembro. É uma estimativa para conversar com o cliente.</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Faturado</th><th class="d">Limite</th><th>Uso</th><th class="d">Projeção</th><th class="d">Meses</th><th></th></tr></thead><tbody>${L.map(([c, r]) => {
         const n = NIVEL[r.nivel], p = r.uso === null ? 0 : Math.floor(r.uso * 100);
-        return `<tr><td><b>${esc(c.nome)}</b></td><td><span class="tag ${n[0]}">${n[1]}</span></td><td class="d num">${MF.fmt(r.total)}</td><td class="d num">${r.limite ? MF.fmt(r.limite) : 'Não definido'}</td><td class="num">${p}%<div class="medidor ${n[0]}"><i style="width:${Math.min(p, 100)}%"></i></div></td><td class="d num">${r.informados ? MF.fmt(r.projecao) : 'Sem dados'}</td><td class="d num">${r.informados}/${r.informados + r.faltando.length}</td></tr>`;
-      }).join('') || '<tr><td colspan="7">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
+        return `<tr><td><b>${esc(c.nome)}</b></td><td><span class="tag ${n[0]}">${n[1]}</span></td><td class="d num">${MF.fmt(r.total)}</td><td class="d num">${r.limite ? MF.fmt(r.limite) : 'Não definido'}</td><td class="num">${p}%<div class="medidor ${n[0]}"><i style="width:${Math.min(p, 100)}%"></i></div></td><td class="d num">${r.informados ? MF.fmt(r.projecao) : 'Sem dados'}</td><td class="d num">${r.informados}/${r.informados + r.faltando.length}</td><td><div class="acoes"><button data-a="avisarcli" data-id="${c.id}" ${r.informados && r.limite ? '' : 'disabled'}>Avisar cliente</button></div></td></tr>`;
+      }).join('') || '<tr><td colspan="8">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
     },
     dasn() {
       const topo = `<div class="barra"><h1>DASN e relatórios de ${ano}</h1>${selAno()}<button data-a="expdasn">Baixar planilha</button></div>`;
@@ -346,7 +368,7 @@ textarea.msg{min-height:210px}
 
   function formCliente(c) {
     const novo = !c; c = c || { atividades: ['servico'] };
-    if (novo && est.clientes.length >= MAX) return avisar('A demonstração aceita até 5 clientes. A versão completa não tem limite.');
+    if (novo && est.clientes.length >= MAX) return avisar(CHEIO);
     const d = abrir(`<form><h2>${novo ? 'Cadastrar cliente' : 'Editar cliente'}</h2><div class="grade">
       <div class="todo"><label for="f-nome">Nome ou empresa</label><input id="f-nome" required maxlength="120" value="${esc(c.nome)}"></div>
       <div><label for="f-contato">Como chamar na mensagem</label><input id="f-contato" maxlength="60" value="${esc(c.contato)}"></div>
@@ -382,6 +404,13 @@ textarea.msg{min-height:210px}
     $('form', d).onsubmit = (e) => { e.preventDefault(); if (!tel) return; window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent($('#m-txt').value), '_blank', 'noopener'); marca(); fechar(); };
   }
 
+  function avisarcli(c) {
+    const tel = MF.telefone(c.whatsapp);
+    const d = abrir(`<form><h2>Avisar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><textarea class="msg" id="m-txt">${esc(MF.avisoLimite(c, ano, LIC.escritorio))}</textarea><p class="dica">Confira os valores antes de enviar.</p><div class="pe"><button type="button" data-x class="esq">Fechar</button><button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
+    $('#m-cop').onclick = () => copiar($('#m-txt').value);
+    $('form', d).onsubmit = (e) => { e.preventDefault(); if (!tel) return; window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent($('#m-txt').value), '_blank', 'noopener'); fechar(); };
+  }
+
   function lancar(c) {
     const cs = MF.campos(c), r = c.receitas[comp] || {}, br = (v) => v === undefined ? '' : (v / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
     const d = abrir(`<form><h2>${esc(c.nome)}, ${MF.nomeMes(comp)}</h2><label for="l-txt">Cole a resposta do cliente</label><textarea id="l-txt" rows="3" placeholder="A 1.500, B 800"></textarea><div class="pe" style="margin:8px 0 0;justify-content:flex-start"><button type="button" id="l-ler">Ler valores</button></div><div id="l-av" class="aviso" hidden></div><div class="grade" style="margin-top:14px">${cs.map(k => `<div><label for="l-${k.chave}">${k.letra}) ${k.texto}</label><input id="l-${k.chave}" inputmode="decimal" value="${br(r[k.chave])}"></div>`).join('')}</div><p style="margin-top:14px">Total: <b class="num" id="l-tot"></b></p><div class="pe">${c.receitas[comp] ? '<button type="button" class="perigo esq" id="l-del">Apagar este mês</button>' : ''}<button type="button" data-x>Cancelar</button><button class="pri">Conferi, salvar</button></div></form>`);
@@ -413,13 +442,13 @@ textarea.msg{min-height:210px}
   }
 
   const ACOES = {
-    novo: () => formCliente(), editar: (c) => formCliente(c), cobrar, lancar, imprimir,
+    novo: () => formCliente(), editar: (c) => formCliente(c), cobrar, lancar, avisarcli, imprimir,
     modelo: () => baixar('modelo-clientes.csv', '\uFEFFnome;cnpj;whatsapp;atividade;abertura\r\nMaria Exemplo;;(62) 99999-0000;Comércio e serviços;03/2022\r\n', 'text/csv'),
     csv: () => arquivo('.csv,text/csv', (t) => {
       const r = MF.lerCSV(t), vagas = MAX - est.clientes.length, nomes = new Set(est.clientes.map(c => c.nome.toLowerCase()));
       const novos = r.clientes.filter(c => !nomes.has(c.nome.toLowerCase())), rep = r.clientes.length - novos.length, entra = novos.slice(0, vagas);
       entra.forEach(c => est.clientes.push(Object.assign({ id: novoId(), contato: '', limiteProprio: null, receitas: {}, cobrancas: {} }, c))); if (entra.length) salvar(); aba = 'clientes'; render();
-      const msgs = [...r.erros]; if (rep) msgs.push(`${rep} já cadastrado(s), ignorado(s).`); if (novos.length > entra.length) msgs.push(`A demonstração aceita até 5 clientes; ${novos.length - entra.length} ficaram de fora.`);
+      const msgs = [...r.erros]; if (rep) msgs.push(`${rep} já cadastrado(s), ignorado(s).`); if (novos.length > entra.length) msgs.push(`${CHEIO} ${novos.length - entra.length} ficaram de fora.`);
       const d = abrir(`<form><h2>${entra.length} cliente(s) importado(s)</h2>${msgs.length ? `<ul>${msgs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p>Tudo certo com o arquivo.</p>'}<div class="pe"><button class="pri">Fechar</button></div></form>`); $('form', d).onsubmit = (e) => { e.preventDefault(); fechar(); };
     }),
     expdasn: () => { const q = (s) => { s = String(s); return '"' + (/^[=+\-@\t]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; }, n = (v) => (v / 100).toFixed(2).replace('.', ','); baixar(`dasn-${ano}.csv`, '\uFEFFcliente;cnpj;comercio_industria_transporte;servicos;total;meses_faltando\r\n' + ordenados().filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => { const r = MF.resumoAno(c, ano); return [q(c.nome), q(c.cnpj || ''), n(r.dasn.icms), n(r.dasn.servicos), n(r.total), r.faltando.length].join(';'); }).join('\r\n'), 'text/csv'); },
@@ -429,7 +458,7 @@ textarea.msg{min-height:210px}
       const ids = MF.ATIVIDADES.map(a => a.id);
       const ok = s && Array.isArray(s.clientes) && s.clientes.every(c => c && typeof c.nome === 'string' && /^\w+$/.test(c.id) && Array.isArray(c.atividades) && c.atividades.every(a => ids.includes(a)) && c.receitas && typeof c.receitas === 'object' && (!c.abertura || /^\d{4}-\d{2}$/.test(c.abertura)));
       if (!ok) return avisar('Este arquivo não é um backup válido do Mês Fechado.');
-      if (s.clientes.length > MAX) return avisar('Este backup tem mais clientes do que a demonstração aceita.');
+      if (s.clientes.length > MAX) return avisar('Este backup tem mais clientes do que cabem aqui. ' + CHEIO);
       if (est.clientes.length && !confirm(`Substituir os ${est.clientes.length} clientes atuais pelos ${s.clientes.length} do backup?`)) return;
       est = s; salvar(); render(); avisar('Backup restaurado.');
     }),
@@ -441,10 +470,13 @@ textarea.msg{min-height:210px}
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aba) { aba = b.dataset.aba; render(); $('#aba-' + aba).focus(); }
     else if ('x' in b.dataset) fechar();
+    else if (SIT.estado === 'consulta' && ['novo', 'editar', 'csv', 'cobrar', 'lancar', 'avisarcli'].includes(b.dataset.a)) avisar('A licença venceu. Você ainda pode consultar, imprimir, baixar planilhas e fazer backup. Para lançar meses novos, renove.');
     else if (b.dataset.a) ACOES[b.dataset.a](b.dataset.id ? cli(b.dataset.id) : undefined);
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'comp' && /^\d{4}-\d{2}$/.test(e.target.value)) { comp = e.target.value; render(); } if (e.target.id === 'ano') { ano = +e.target.value; render(); } });
-  $('#lic').textContent = LIC.demo ? 'Versão de demonstração' : 'Licenciado para ' + LIC.escritorio; $('#demo').hidden = !LIC.demo;
+  $('#lic').textContent = LIC.demo ? 'Versão de demonstração' : 'Licenciado para ' + LIC.escritorio + (LIC.validade ? ', até ' + dataBR(LIC.validade) : '');
+  const faixa = { vencendo: `Sua licença vale até ${dataBR(LIC.validade)}. Para renovar, fale com a gente pelo WhatsApp da compra.`, tolerancia: `Sua licença venceu em ${dataBR(LIC.validade)}. O painel segue completo por 15 dias depois dessa data.`, consulta: `Licença vencida em ${dataBR(LIC.validade)}: modo consulta. Seus dados continuam aqui e podem ser vistos, impressos e baixados.` }[SIT.estado];
+  if (faixa) $('#demo').textContent = faixa; $('#demo').hidden = !LIC.demo && !faixa;
   render();
 })();
 </script></body></html>

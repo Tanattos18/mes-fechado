@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passei do limite do MEI em 2026: continuo MEI em 2027? Simulador</title>
+<meta name="description" content="Informe a receita de 2026 e veja se o MEI continua no Simei em 2027, se precisa de novo pedido até 29 de janeiro ou se não pode optar. Com base na Resolução CGSN 198/2026.">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="site.css"></head><body>
+<header class="topo"><div class="larg"><a class="marca" href="./"><img src="logo.svg" width="34" height="34" alt="">Mês Fechado</a></div></header>
+<main class="larg sec-b"><h1 style="font-size:clamp(28px,4.4vw,42px);max-width:22ch">Passou do limite em 2026? Veja se continua MEI em 2027</h1>
+<form class="sim" id="f"><div class="g"><div><label for="v">Receita bruta de 2026</label><input id="v" inputmode="decimal" placeholder="98.500,00" required></div><div><label for="ab">Abriu o MEI em 2026?</label><select id="ab"><option value="">Não, abriu antes</option></select></div></div><button class="pri" style="margin-top:16px">Ver situação</button><div id="r" aria-live="polite"></div></form>
+<div class="texto"><h2>O que diz a regra</h2><p>O limite do MEI em 2026 continua em R$ 81 mil. O teto de R$ 110 mil vale a partir de 1º de janeiro de 2027. O art. 144-G da Resolução CGSN 140/2018, incluído pela Resolução CGSN 198/2026, trata de quem passou do limite em 2026:</p><ul><li>excesso de até 20%: continua no Simei automaticamente;</li><li>excesso maior que 20%, com receita de até R$ 110 mil: pode fazer novo pedido em janeiro de 2027;</li><li>receita acima de R$ 110 mil: não pode optar pelo Simei em janeiro de 2027.</li></ul><p>Para quem abriu em 2026, os limites são proporcionais aos meses de atividade, e o mês de abertura conta inteiro.</p>
+<h2>O imposto do excesso não some</h2><p>Continuar no Simei em 2027 não dispensa o recolhimento e as obrigações sobre o que passou em 2026.</p>
+<h2>O que o simulador não verifica</h2><p>Ele olha só a receita. Atividade permitida, sócio em outra empresa, débitos e MEI Caminhoneiro têm regras próprias. Confirme com um profissional contábil.</p>
+<h2>Fontes</h2><p><a href="https://www.legisweb.com.br/legislacao/?id=505105">Resolução CGSN 198/2026 (LegisWeb)</a> e <a href="https://www.gov.br/memp/pt-br/prospera-mei/teto-do-mei">Teto do MEI (gov.br)</a>. Conferido em 26/12/2026.</p>
+<h2>Atende vários MEIs?</h2><p>O Mês Fechado faz essa conta para a carteira inteira do escritório e ainda organiza a cobrança do faturamento. <a href="demo.html">Teste a demonstração</a>.</p></div></main>
+<footer><div class="larg"><p id="vend"></p><p><a href="./">Mês Fechado</a> | <a href="termos.html">Termos e privacidade</a></p></div></footer>
+<script src="core.js"></script><script src="config.js"></script><script src="site.js"></script><script>
+const $=i=>document.getElementById(i);MF.MESES.forEach((m,i)=>$('ab').add(new Option('Sim, em '+m,'2026-'+String(i+1).padStart(2,'0'))));
+$('f').onsubmit=e=>{e.preventDefault();const v=MF.lerValor($('v').value),r=$('r');if(v===null){r.className='res nao';r.textContent='Digite um valor, por exemplo 98.500,00.';return}const t=MF.transicao2027(v,$('ab').value);r.className='res '+t.faixa;r.innerHTML='<h3>'+t.titulo+'</h3><p>'+t.texto+'</p><p class="num dica" style="margin-top:9px;white-space:normal">Receita considerada: '+MF.fmt(v)+'. Limite de 2026: '+MF.fmt(t.limite2026)+'. Com 20%: '+MF.fmt(t.mais20)+'. Novo teto: '+MF.fmt(t.teto)+'.</p>'};
+</script></body></html>

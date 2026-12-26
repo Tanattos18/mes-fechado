@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mês Fechado | Painel do escritório</title><meta name="description" content="Teste o painel Mês Fechado com clientes fictícios."><style>:root{--papel:#f3f5fa;--folha:#fff;--tinta:#161d3a;--suave:#59617f;--linha:#d9deeb;--azul:#2b3fbf;--azul2:#e6e9fb;--carimbo:#c8321f;--carimbo2:#fce9e5;--ok:#13704a;--ok2:#e0f3ea;--alerta:#8a5a00;--alerta2:#fdf0d0;--r:8px;--f:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--f)}
+h1,h2,h3{line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance}p{margin:0}
+a{color:var(--azul)}[hidden]{display:none!important}
+button,.btn{font:600 15px/1.2 var(--f);border:1px solid var(--linha);background:var(--folha);color:var(--tinta);border-radius:var(--r);padding:10px 15px;min-height:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--azul)}
+.pri{background:var(--azul);border-color:var(--azul);color:#fff}.pri:hover{background:#2233a0}
+.perigo{color:var(--carimbo)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #8f9df0;outline-offset:2px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:5px}
+input,select,textarea{font:16px/1.4 var(--f);color:var(--tinta);background:#fff;border:1px solid #b9c1d8;border-radius:var(--r);padding:9px 11px;width:100%;min-height:42px}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--azul);flex:none}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dica{color:var(--suave);font-size:14px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:inherit;text-decoration:none;letter-spacing:-.01em}
+.marca svg{width:34px;height:34px;flex:none}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;white-space:nowrap;background:#e9ecf4;color:var(--suave)}
+.tag.ok{background:var(--ok2);color:var(--ok)}.tag.al{background:var(--alerta2);color:var(--alerta)}.tag.ru{background:var(--carimbo2);color:var(--carimbo)}.tag.az{background:var(--azul2);color:var(--azul)}
+header.top{background:var(--tinta);color:#fff;padding:12px 20px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+header.top .lic{margin-left:auto;font-size:14px;color:#c6cdea}
+.demo{background:var(--alerta2);color:#6a4500;padding:9px 20px;font-size:14px}
+nav.abas{background:var(--folha);border-bottom:1px solid var(--linha);display:flex;overflow-x:auto;padding:0 12px}
+nav.abas button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:14px 13px 11px;color:var(--suave);white-space:nowrap}
+nav.abas button[aria-selected=true]{color:var(--azul);border-bottom-color:var(--azul)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}.barra h1{font-size:26px;margin-right:auto}
+.folha{background:var(--folha);border:1px solid var(--linha);border-radius:12px;padding:18px;margin-bottom:16px}
+.folha h2{font-size:18px;margin-bottom:8px}
+.rolar{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;color:var(--suave);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--linha);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #eaedf5;vertical-align:middle}tr:last-child td{border-bottom:0}
+td.d,th.d{text-align:right}td .acoes{display:flex;gap:6px;justify-content:flex-end}td button{padding:7px 11px;min-height:36px;font-size:14px}
+.total{display:flex;flex-wrap:wrap;gap:6px 26px;margin-bottom:14px;font-size:15px}.total b{font-size:19px}
+.medidor{height:7px;background:#e6eaf4;border-radius:4px;min-width:110px;overflow:hidden;margin-top:5px}.medidor i{display:block;height:100%;background:var(--ok)}
+.medidor.al i{background:#d99a14}.medidor.ru i{background:var(--carimbo)}
+.vazio{text-align:center;padding:44px 16px}.vazio h2{font-size:21px;margin-bottom:8px}.vazio p{max-width:52ch;margin:0 auto 18px;color:var(--suave)}.vazio div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));color:var(--tinta);box-shadow:0 20px 60px #161d3a55}dialog::backdrop{background:#161d3a88}
+dialog form{padding:22px}dialog h2{font-size:21px;margin-bottom:14px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grade .todo{grid-column:1/-1}
+.marcar{display:flex;gap:9px;align-items:center;font-weight:400;font-size:16px;margin:7px 0}
+.pe{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.pe .esq{margin-right:auto}
+.aviso{background:var(--alerta2);color:#6a4500;border-radius:var(--r);padding:10px 12px;font-size:14px;margin:12px 0}.aviso.bom{background:var(--ok2);color:var(--ok)}.aviso.ruim{background:var(--carimbo2);color:var(--carimbo)}
+textarea.msg{min-height:210px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:9px;max-width:calc(100vw - 24px);z-index:99}
+.ajuda h2{margin-top:6px}.ajuda li{margin:6px 0}.ajuda ol,.ajuda ul{padding-left:22px;margin:8px 0 18px}
+#impressao{display:none}
+@media(max-width:640px){.grade{grid-template-columns:1fr}main{padding:16px 12px 70px}.barra h1{width:100%}}
+@media print{body{background:#fff}body>*:not(#impressao){display:none!important}#impressao{display:block;color:#000;font-size:12pt}
+#impressao h1{font-size:15pt;text-align:center;margin-bottom:12pt}#impressao table{margin:8pt 0}#impressao td,#impressao th{border:1px solid #000;padding:5pt 7pt;color:#000;white-space:normal}#impressao .pagina{break-after:page}#impressao .pagina:last-child{break-after:auto}#impressao .ass{margin-top:44pt;border-top:1px solid #000;width:60%;padding-top:4pt}#impressao .md{color:#777;font-size:10pt;margin-top:20pt}}
+</style></head><body>
+<header class="top"><span class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="29" height="28" rx="4" fill="#2b3fbf"/><path d="M4 15h29" stroke="#fff" stroke-width="2"/><path d="M12 4v6M25 4v6" stroke="#161d3a" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-12 26 27)"><rect x="14" y="20" width="24" height="14" rx="3" fill="#fff" stroke="#c8321f" stroke-width="2.6"/><path d="M21 27l4 3.6 7-7" fill="none" stroke="#c8321f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Mês Fechado</span><span class="lic" id="lic"></span></header>
+<div class="demo" id="demo" hidden>Demonstração com clientes fictícios, limitada a 5 clientes. Não cadastre dados reais aqui.</div>
+<nav class="abas" role="tablist" aria-label="Seções" id="abas"></nav>
+<main id="tela"></main>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="impressao"></div>
+<script>window.MF_LICENCA={"versao":"1.0.0","regras":"26/12/2026","id":"demo","escritorio":"Exemplo Contabilidade","demo":true};</script><script>/* Mês Fechado — motor de regras (sem DOM). Valores sempre em centavos inteiros. */
+(function (root) {
+  'use strict';
+
+  // Fontes: Res. CGSN 140/2018 art. 100 (redação da Res. CGSN 198/2026) e LC 238/2026.
+  const LIMITES = {
+    2025: { anual: 8100000, mensal: 675000 },
+    2026: { anual: 8100000, mensal: 675000 },
+    2027: { anual: 11000000, mensal: 916667 },
+    2028: { anual: 14000000, mensal: 1166667 }
+  };
+  const ATIVIDADES = [
+    { id: 'comercio', nome: 'Comércio (revenda)', msg: 'Vendas de produtos' },
+    { id: 'industria', nome: 'Indústria (fabricação própria)', msg: 'Vendas do que você fabrica' },
+    { id: 'servico', nome: 'Serviços', msg: 'Serviços prestados' }
+  ];
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+  const fmt = (c) => 'R$ ' + (Math.round(c) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nomeMes = (comp) => { const [a, m] = comp.split('-').map(Number); return MESES[m - 1] + ' de ' + a; };
+  const ultimoDia = (comp) => { const [a, m] = comp.split('-').map(Number); return new Date(a, m, 0).getDate(); };
+
+  /** "1.200,50", "1200.5", "R$ 3 mil", "1,5 mil" -> centavos; null se não houver número válido. */
+  function lerValor(txt) {
+    const m = String(txt == null ? '' : txt).match(/(-?)\s*(\d[\d.,]*)\s*(mil\b|k\b)?/i);
+    if (!m || m[1]) return null;
+    let s = m[2].replace(/[.,]+$/, '');
+    const v = s.lastIndexOf(','), p = s.lastIndexOf('.');
+    if (v >= 0 && p >= 0) {
+      s = v > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    } else if (v >= 0 || p >= 0) {
+      const sep = v >= 0 ? ',' : '.', partes = s.split(sep), fim = partes[partes.length - 1];
+      s = (partes.length > 2 || (fim.length === 3 && partes[0] !== '0')) ? partes.join('') : partes.join('.');
+    }
+    const n = Number(s);
+    if (!isFinite(n)) return null;
+    return Math.round(n * (m[3] ? 1000 : 1) * 100);
+  }
+
+  /** Perguntas feitas ao cliente, com letra, conforme as atividades dele. */
+  function campos(cliente) {
+    const out = [];
+    ATIVIDADES.filter(a => (cliente.atividades || []).includes(a.id)).forEach(a => {
+      out.push({ chave: a.id + '_sem', texto: a.msg + ' SEM nota' });
+      out.push({ chave: a.id + '_com', texto: a.msg + ' COM nota' });
+    });
+    return out.map((c, i) => Object.assign(c, { letra: 'ABCDEF'[i] }));
+  }
+
+  function mensagem(cliente, comp, escritorio) {
+    const nome = String(cliente.contato || cliente.nome || '').trim().split(/\s+/)[0];
+    return `Oi, ${nome}! Aqui é do escritório ${escritorio}.\n\n` +
+      `Para fechar ${nomeMes(comp)}, me responda com o total de cada linha:\n\n` +
+      campos(cliente).map(c => `${c.letra}) ${c.texto}: R$ `).join('\n') +
+      `\n\nExemplo: ${campos(cliente).slice(0, 2).map((c, i) => c.letra + ' ' + ['1.500', '800'][i]).join(', ')}.\n` +
+      'Se não vendeu nada no mês, responda ZERO.';
+  }
+
+  /** Interpreta a resposta do cliente. Nunca adivinha em silêncio: devolve avisos para conferência. */
+  function lerResposta(cliente, texto) {
+    const cs = campos(cliente), valores = {}, avisos = [];
+    const t = String(texto || '').trim();
+    if (!t) return { ok: false, valores, avisos: ['Cole a resposta do cliente.'] };
+    if (/-\s*\d/.test(t.replace(/([A-F])\s*-\s*/gi, '$1 '))) avisos.push('Há um valor com sinal de menos. Confira com o cliente.');
+    if (!/\d/.test(t)) {
+      if (/\bzero\b|\bnada\b|n[ãa]o\s+(vendi|tive|houve|teve|faturei)|sem\s+(movimento|vendas?|faturamento)/i.test(t)) {
+        cs.forEach(c => { valores[c.chave] = 0; });
+        return { ok: true, valores, avisos: ['Mês sem movimento.'] };
+      }
+      return { ok: false, valores, avisos: ['Não encontrei valores nessa resposta.'] };
+    }
+    const re = /(^|[\s,;])([A-F])(?=\s*[).:=-]|\s*(?:R\$\s*)?\d|\s+zero\b)/gi;
+    const marcas = []; let m;
+    while ((m = re.exec(t))) marcas.push({ letra: m[2].toUpperCase(), ini: m.index + m[0].length, corte: m.index });
+    if (marcas.length) {
+      marcas.forEach((k, i) => {
+        const trecho = t.slice(k.ini, i + 1 < marcas.length ? marcas[i + 1].corte : t.length).replace(/^\s*[).:=-]+/, '');
+        const campo = cs.find(c => c.letra === k.letra);
+        if (!campo) { avisos.push(`A letra ${k.letra} não existe para este cliente.`); return; }
+        const v = /\d/.test(trecho) ? lerValor(trecho) : (/zero|nada/i.test(trecho) ? 0 : null);
+        if (v === null) return;
+        if (valores[campo.chave] !== undefined) avisos.push(`A letra ${k.letra} apareceu mais de uma vez; usei o último valor.`);
+        valores[campo.chave] = v;
+      });
+    } else {
+      const nums = (t.match(/\d[\d.,]*(?:\s*(?:mil|k)\b)?/gi) || []).map(lerValor);
+      if (nums.length === cs.length) {
+        cs.forEach((c, i) => { valores[c.chave] = nums[i]; });
+        avisos.push('A resposta veio sem letras; usei a ordem das perguntas. Confira.');
+      } else {
+        return { ok: false, valores: {}, avisos: [`Encontrei ${nums.length} valor(es) sem letra para ${cs.length} perguntas. Preencha à mão ou peça para o cliente usar as letras.`] };
+      }
+    }
+    const faltam = cs.filter(c => valores[c.chave] === undefined);
+    if (faltam.length) avisos.push('Sem resposta para: ' + faltam.map(c => `${c.letra}) ${c.texto}`).join('; ') + '.');
+    return { ok: Object.keys(valores).length > 0, completo: !faltam.length, valores, avisos };
+  }
+
+  const somaMes = (r) => r ? ATIVIDADES.reduce((s, a) => s + (r[a.id + '_sem'] || 0) + (r[a.id + '_com'] || 0), 0) : 0;
+  const semNota = (r) => r ? ATIVIDADES.reduce((s, a) => s + (r[a.id + '_sem'] || 0), 0) : 0;
+
+  function mesesAtivos(abertura, ano) {
+    if (!abertura) return 12;
+    const [a, m] = abertura.split('-').map(Number);
+    if (a < ano) return 12;
+    if (a > ano) return 0;
+    return 13 - m;
+  }
+
+  /** Limite do ano; proporcional só no ano de abertura (fração de mês conta como mês inteiro). */
+  function limite(ano, abertura, personalizado) {
+    if (personalizado) return personalizado;
+    const L = LIMITES[ano]; if (!L) return null;
+    const n = mesesAtivos(abertura, ano);
+    return n >= 12 ? L.anual : L.mensal * n;
+  }
+
+  function resumoAno(cliente, ano) {
+    const t = { comercio: 0, industria: 0, servico: 0, total: 0, informados: 0, faltando: [] };
+    const n = mesesAtivos(cliente.abertura, ano);
+    for (let m = 13 - n; m <= 12; m++) {
+      const comp = ano + '-' + String(m).padStart(2, '0'), r = (cliente.receitas || {})[comp];
+      if (!r) { t.faltando.push(comp); continue; }
+      t.informados++;
+      ATIVIDADES.forEach(a => { t[a.id] += (r[a.id + '_sem'] || 0) + (r[a.id + '_com'] || 0); });
+    }
+    t.total = t.comercio + t.industria + t.servico;
+    t.limite = limite(ano, cliente.abertura, cliente.limiteProprio);
+    t.uso = t.limite ? t.total / t.limite : null;
+    t.projecao = t.informados ? Math.round(t.total / t.informados * n) : 0;
+    t.nivel = t.uso === null ? 'sem' : t.uso > 1.2 ? 'acima20' : t.uso > 1 ? 'acima' : t.uso >= 0.8 ? 'perto' : (t.limite && t.projecao > t.limite) ? 'ritmo' : 'ok';
+    t.dasn = { icms: t.comercio + t.industria, servicos: t.servico };
+    return t;
+  }
+
+  /** Transição 2026 -> 2027: art. 144-G da Res. CGSN 140/2018, incluído pela Res. CGSN 198/2026. */
+  function transicao2027(receita2026, abertura) {
+    const n = mesesAtivos(abertura, 2026);
+    if (!n) return { faixa: 'fora', titulo: 'Empresa aberta depois de 2026', texto: 'A regra de transição trata só da receita de 2026.' };
+    const lim = limite(2026, abertura), teto = n >= 12 ? LIMITES[2027].anual : LIMITES[2027].mensal * n;
+    const base = { limite2026: lim, mais20: Math.round(lim * 1.2), teto };
+    if (receita2026 <= lim) return Object.assign(base, { faixa: 'dentro', titulo: 'Dentro do limite de 2026', texto: 'Não houve excesso. O enquadramento segue normalmente, cumpridas as demais condições do Simei.' });
+    if (receita2026 <= base.mais20) return Object.assign(base, { faixa: 'auto', titulo: 'Continua no Simei automaticamente', texto: 'O excesso foi de até 20%. Pelo art. 144-G, I, o enquadramento continua a partir de 1º/01/2027. O excesso de 2026 ainda precisa ser recolhido.' });
+    if (receita2026 <= teto) return Object.assign(base, { faixa: 'pedido', titulo: 'Precisa de novo pedido em janeiro', texto: 'O excesso passou de 20%, mas a receita está dentro do novo teto. Pelo art. 144-G, II, pode pedir a opção pelo Simei em janeiro de 2027, até o último dia útil (29/01). As obrigações do desenquadramento em 2026 continuam devidas.' });
+    return Object.assign(base, { faixa: 'nao', titulo: 'Não pode optar pelo Simei em janeiro', texto: 'A receita de 2026 passou do novo teto. Pelo art. 144-G, III, não é possível optar pelo Simei em janeiro de 2027. É hora de planejar como ME.' });
+  }
+
+  function lerCSV(txt) {
+    const linhas = String(txt).replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+    if (!linhas.length) return { clientes: [], erros: ['Arquivo vazio.'] };
+    const sep = (linhas[0].match(/;/g) || []).length >= (linhas[0].match(/,/g) || []).length ? ';' : ',';
+    const parte = (l) => { const o = []; let c = '', q = false; for (let i = 0; i < l.length; i++) { const ch = l[i]; if (ch === '"') { if (q && l[i + 1] === '"') { c += '"'; i++; } else q = !q; } else if (ch === sep && !q) { o.push(c.trim()); c = ''; } else c += ch; } o.push(c.trim()); return o; };
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cab = parte(linhas[0]).map(norm), ix = (n) => cab.findIndex(c => c.startsWith(n));
+    if (ix('nome') < 0) return { clientes: [], erros: ['A primeira linha precisa ter a coluna "nome".'] };
+    const clientes = [], erros = [];
+    linhas.slice(1).forEach((l, i) => {
+      const v = parte(l), g = (n) => ix(n) >= 0 ? (v[ix(n)] || '') : '';
+      if (!g('nome')) { erros.push(`Linha ${i + 2}: sem nome, ignorada.`); return; }
+      const at = norm(g('atividade')), atividades = [];
+      if (/comerc|revend/.test(at)) atividades.push('comercio');
+      if (/indust|fabric/.test(at)) atividades.push('industria');
+      if (/serv/.test(at) || !atividades.length) atividades.push('servico');
+      if (!/comerc|revend|indust|fabric|serv/.test(at)) erros.push(`Linha ${i + 2} (${g('nome')}): atividade não reconhecida, usei Serviços.`);
+      let ab = g('abertura'), mm;
+      if ((mm = ab.match(/^(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})$/))) ab = mm[2] + '-' + mm[1].padStart(2, '0');
+      else if ((mm = ab.match(/^(\d{4})-(\d{2})/))) ab = mm[1] + '-' + mm[2];
+      else { if (ab) erros.push(`Linha ${i + 2} (${g('nome')}): data de abertura inválida.`); ab = ''; }
+      if (ab && (+ab.slice(5) < 1 || +ab.slice(5) > 12)) { erros.push(`Linha ${i + 2} (${g('nome')}): mês de abertura inválido.`); ab = ''; }
+      clientes.push({ nome: g('nome'), cnpj: g('cnpj'), whatsapp: g('whats') || g('telefone'), atividades, abertura: ab });
+    });
+    return { clientes, erros };
+  }
+
+  /** Só dígitos, com 55; null se não parecer telefone brasileiro. */
+  function telefone(t) {
+    let d = String(t || '').replace(/\D/g, '').replace(/^0+/, '');
+    if (d.length === 10 || d.length === 11) d = '55' + d;
+    return /^55\d{10,11}$/.test(d) ? d : null;
+  }
+
+  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MF = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script><script>(function () {
+  'use strict';
+  const LIC = window.MF_LICENCA, CHAVE = 'mesfechado:' + LIC.id, MAX = LIC.demo ? 5 : Infinity;
+  const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const hoje = new Date(), pad = (n) => String(n).padStart(2, '0');
+  const compAtual = hoje.getFullYear() + '-' + pad(hoje.getMonth() + 1);
+  const ABAS = [['mes', 'Fechamento do mês'], ['clientes', 'Clientes'], ['limite', 'Limite do ano'], ['dasn', 'DASN e relatórios'], ['t27', 'Transição 2027'], ['ajuda', 'Ajuda e backup']];
+  let est = carregar(), aba = (ABAS.find(a => '#' + a[0] === location.hash) || ABAS[0])[0], comp = LIC.demo ? '2026-12' : compAtual, ano = LIC.demo ? 2026 : hoje.getFullYear();
+
+  function carregar() {
+    try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && Array.isArray(s.clientes)) return s; } catch (e) { console.error(e); }
+    return LIC.demo ? exemplo() : { v: 1, clientes: [], backup: null };
+  }
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(est)); return true; }
+    catch (e) { avisar('Não consegui salvar neste navegador. Baixe um backup agora na aba Ajuda e backup.'); return false; }
+  }
+  function exemplo() {
+    const c = (id, nome, contato, atividades, abertura, vals) => {
+      const receitas = {}; vals.forEach((v, i) => { if (v) receitas['2026-' + pad(13 - vals.length + i)] = v; });
+      return { id, nome, contato, cnpj: '', whatsapp: '', atividades, abertura, receitas, cobrancas: {} };
+    };
+    const s = (a, b) => ({ servico_sem: a * 100, servico_com: b * 100 }), k = (a, b) => ({ comercio_sem: a * 100, comercio_com: b * 100 });
+    return { v: 1, backup: null, clientes: [
+      c('d1', 'Exemplo Studio de Unhas', 'Carla', ['servico'], '2023-04', [4100, 3900, 4600, 4300, 5100, 4700, 4900, 5200, 5000, 5400, 5600, 0].map(v => v ? s(v, 0) : null)),
+      c('d2', 'Exemplo Marcenaria', 'Paulo', ['servico', 'industria'], '2021-02', [7200, 6900, 7800, 7400, 7900, 8100, 7600, 7300, 8000, 7700, 7900, 0].map(v => v ? { servico_sem: 90000, servico_com: 110000, industria_sem: (v - 3000) * 100, industria_com: 100000 } : null)),
+      c('d3', 'Exemplo Moda Fitness', 'Renata', ['comercio'], '2022-08', [8200, 8600, 9100, 8800, 9400, 9000, 9300, 8900, 9600, 9200, 9500, 0].map(v => v ? k(v - 1500, 1500) : null)),
+      c('d4', 'Exemplo Elétrica Residencial', 'Jorge', ['servico'], '2026-07', [5200, 5600, 6100, 6000, 6400, 0].map(v => v ? s(v - 2000, 2000) : null))
+    ] };
+  }
+  function avisar(t) { const o = $('#toast'); o.textContent = t; o.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(() => { o.hidden = true; }, 4500); }
+  const cli = (id) => est.clientes.find(c => c.id === id);
+  const ordenados = () => [...est.clientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const ativosEm = (cp) => ordenados().filter(c => !c.abertura || c.abertura <= cp);
+  const anos = () => [2025, 2026, 2027, 2028];
+  function baixar(nome, txt, tipo) { const u = URL.createObjectURL(new Blob([txt], { type: tipo })), a = document.createElement('a'); a.href = u; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+  async function copiar(t) { try { await navigator.clipboard.writeText(t); avisar('Copiado.'); } catch (e) { const x = document.createElement('textarea'); x.value = t; ($('#dlg').open ? $('#dlg') : document.body).append(x); x.select(); const ok = document.execCommand('copy'); x.remove(); avisar(ok ? 'Copiado.' : 'Não consegui copiar. Selecione o texto e use Ctrl+C.'); } }
+  const selAno = () => `<div><label for="ano">Ano</label><select id="ano">${anos().map(a => `<option ${a === ano ? 'selected' : ''}>${a}</option>`).join('')}</select></div>`;
+  const NIVEL = { ok: ['ok', 'Tranquilo'], ritmo: ['al', 'Neste ritmo, passa do teto'], perto: ['al', 'Perto do teto'], acima: ['ru', 'Acima do teto, até 20%'], acima20: ['ru', 'Mais de 20% acima'], sem: ['', 'Sem limite cadastrado'] };
+
+  function vazio() {
+    return `<div class="folha vazio"><h2>Comece pelos seus clientes MEI</h2><p>Cadastre um a um ou importe uma planilha CSV com nome, WhatsApp, atividade e data de abertura.</p><div><button class="pri" data-a="novo">Cadastrar cliente</button><button data-a="csv">Importar planilha CSV</button><button data-a="modelo">Baixar modelo</button></div></div>`;
+  }
+
+  const TELAS = {
+    mes() {
+      const L = ativosEm(comp), rec = L.filter(c => c.receitas[comp]), soma = L.reduce((s, c) => s + MF.somaMes(c.receitas[comp]), 0), sn = L.reduce((s, c) => s + MF.semNota(c.receitas[comp]), 0);
+      const topo = `<div class="barra"><h1>Fechamento de ${MF.nomeMes(comp)}</h1><div><label for="comp">Mês</label><input type="month" id="comp" value="${comp}" min="2025-01" max="2028-12"></div></div>`;
+      if (!est.clientes.length) return topo + vazio();
+      const nota27 = comp >= '2027-01' && sn ? `<div class="aviso">Há ${MF.fmt(sn)} em vendas sem nota neste mês. Se foram para pessoa física, o MEI pode emitir um documento consolidado até ${pad(MF.ultimoDia(comp))}/${comp.slice(5)}/${comp.slice(0, 4)}, ou usar a DASN-Simei como documento fiscal (art. 106-C da Res. CGSN 140/2018). Se houve venda para CNPJ, ela precisa de nota própria.</div>` : '';
+      return topo + `<div class="total"><span><b class="num">${rec.length} de ${L.length}</b> clientes responderam</span><span><b class="num">${MF.fmt(soma)}</b> informados</span></div>${nota27}
+      <div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Total do mês</th><th></th></tr></thead><tbody>${L.map(c => {
+        const r = c.receitas[comp], cb = (c.cobrancas || {})[comp];
+        const st = r ? '<span class="tag ok">Recebido</span>' : cb ? `<span class="tag al">Cobrado em ${esc(cb.split('-').reverse().slice(0, 2).join('/'))}</span>` : '<span class="tag">Não cobrado</span>';
+        return `<tr><td><b>${esc(c.nome)}</b></td><td>${st}</td><td class="d num">${r ? MF.fmt(MF.somaMes(r)) : 'Aguardando'}</td><td><div class="acoes"><button data-a="cobrar" data-id="${c.id}">${cb ? 'Cobrar de novo' : 'Cobrar'}</button><button class="${r ? '' : 'pri'}" data-a="lancar" data-id="${c.id}">${r ? 'Corrigir' : 'Lançar resposta'}</button></div></td></tr>`;
+      }).join('') || '<tr><td colspan="4">Nenhum cliente estava aberto neste mês.</td></tr>'}</tbody></table></div>`;
+    },
+    clientes() {
+      if (!est.clientes.length) return `<div class="barra"><h1>Clientes</h1></div>` + vazio();
+      return `<div class="barra"><h1>Clientes</h1><button data-a="csv">Importar CSV</button><button class="pri" data-a="novo">Cadastrar cliente</button></div><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Atividade</th><th>Abertura</th><th>WhatsApp</th><th></th></tr></thead><tbody>${ordenados().map(c => `<tr><td><b>${esc(c.nome)}</b>${c.cnpj ? `<br><span class="dica num">${esc(c.cnpj)}</span>` : ''}</td><td>${c.atividades.map(a => esc(MF.ATIVIDADES.find(x => x.id === a).nome.split(' (')[0])).join(', ')}</td><td class="num">${c.abertura ? esc(c.abertura.split('-').reverse().join('/')) : 'Não informada'}</td><td class="num">${MF.telefone(c.whatsapp) ? esc(c.whatsapp) : '<span class="tag al">Sem número válido</span>'}</td><td><div class="acoes"><button data-a="editar" data-id="${c.id}">Editar</button></div></td></tr>`).join('')}</tbody></table></div>`;
+    },
+    limite() {
+      const topo = `<div class="barra"><h1>Limite de ${ano}</h1>${selAno()}</div>`;
+      if (!est.clientes.length) return topo + vazio();
+      const ord = ['acima20', 'acima', 'perto', 'ritmo', 'ok', 'sem'];
+      const L = est.clientes.filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => [c, MF.resumoAno(c, ano)]).sort((a, b) => ord.indexOf(a[1].nivel) - ord.indexOf(b[1].nivel) || (b[1].uso || 0) - (a[1].uso || 0));
+      return topo + `<p class="dica" style="margin-bottom:14px">A projeção repete a média dos meses informados até dezembro. É uma estimativa para conversar com o cliente.</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Faturado</th><th class="d">Limite</th><th>Uso</th><th class="d">Projeção</th><th class="d">Meses</th></tr></thead><tbody>${L.map(([c, r]) => {
+        const n = NIVEL[r.nivel], p = r.uso === null ? 0 : Math.floor(r.uso * 100);
+        return `<tr><td><b>${esc(c.nome)}</b></td><td><span class="tag ${n[0]}">${n[1]}</span></td><td class="d num">${MF.fmt(r.total)}</td><td class="d num">${r.limite ? MF.fmt(r.limite) : 'Não definido'}</td><td class="num">${p}%<div class="medidor ${n[0]}"><i style="width:${Math.min(p, 100)}%"></i></div></td><td class="d num">${r.informados ? MF.fmt(r.projecao) : 'Sem dados'}</td><td class="d num">${r.informados}/${r.informados + r.faltando.length}</td></tr>`;
+      }).join('') || '<tr><td colspan="7">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
+    },
+    dasn() {
+      const topo = `<div class="barra"><h1>DASN e relatórios de ${ano}</h1>${selAno()}<button data-a="expdasn">Baixar planilha</button></div>`;
+      if (!est.clientes.length) return topo + vazio();
+      return topo + `<p class="dica" style="margin-bottom:14px">Totais nos dois campos que a DASN-Simei pede. ${ano <= 2026 ? 'O Relatório Mensal de Receitas Brutas (Anexo X) vale para receitas até 31/12/2026.' : 'A partir de 2027 o Anexo X deixa de ser exigido; o botão imprime um resumo mensal para o arquivo do cliente.'}</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th class="d">Comércio, indústria e transporte</th><th class="d">Serviços</th><th class="d">Total</th><th>Meses que faltam</th><th></th></tr></thead><tbody>${ordenados().filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => {
+        const r = MF.resumoAno(c, ano), f = r.faltando.map(x => MF.MESES[+x.slice(5) - 1].slice(0, 3)).join(', ');
+        return `<tr><td><b>${esc(c.nome)}</b></td><td class="d num">${MF.fmt(r.dasn.icms)}</td><td class="d num">${MF.fmt(r.dasn.servicos)}</td><td class="d num">${MF.fmt(r.total)}</td><td>${f ? `<span class="dica">${f}</span>` : '<span class="tag ok">Completo</span>'}</td><td><div class="acoes"><button data-a="imprimir" data-id="${c.id}" ${r.informados ? '' : 'disabled'}>Imprimir relatórios</button></div></td></tr>`;
+      }).join('') || '<tr><td colspan="6">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
+    },
+    t27() {
+      const topo = `<div class="barra"><h1>Quem continua MEI em 2027</h1></div>`;
+      if (!est.clientes.length) return topo + vazio();
+      const cor = { dentro: 'ok', auto: 'az', pedido: 'al', nao: 'ru', fora: '' }, ord = ['pedido', 'nao', 'auto', 'dentro', 'fora'];
+      const L = est.clientes.map(c => { const r = MF.resumoAno(c, 2026); return [c, r, MF.transicao2027(r.total, c.abertura)]; }).sort((a, b) => ord.indexOf(a[2].faixa) - ord.indexOf(b[2].faixa));
+      return topo + `<p class="dica" style="margin-bottom:14px;max-width:75ch">Classificação pela receita de 2026 lançada aqui, conforme o art. 144-G da Res. CGSN 140/2018 (incluído pela Res. CGSN 198/2026). Confira as demais condições do Simei antes de orientar o cliente.</p>${L.map(([c, r, t]) => `<div class="folha"><div class="barra" style="margin-bottom:6px;align-items:center"><h2 style="margin:0 auto 0 0">${esc(c.nome)}</h2><span class="tag ${cor[t.faixa]}">${t.titulo}</span></div><p>${t.texto}</p><p class="dica num" style="margin-top:6px">${t.faixa === 'fora' ? '' : `Receita de 2026: ${MF.fmt(r.total)}. Limite: ${MF.fmt(t.limite2026)}. Com 20%: ${MF.fmt(t.mais20)}. Novo teto: ${MF.fmt(t.teto)}.${r.faltando.length ? ` ${r.faltando.length === 1 ? 'Falta 1 mês' : 'Faltam ' + r.faltando.length + ' meses'}; o resultado pode mudar.` : ''}`}</p></div>`).join('')}`;
+    },
+    ajuda() {
+      return `<div class="barra"><h1>Ajuda e backup</h1></div><div class="folha"><h2>Backup</h2><p>Os dados ficam só neste navegador, neste computador. Limpar o histórico do navegador pode apagá-los. Baixe um backup depois de cada fechamento.</p><p class="dica" style="margin-top:6px">Último backup: ${est.backup ? new Date(est.backup).toLocaleString('pt-BR') : 'nenhum ainda'}.</p><div class="pe" style="justify-content:flex-start"><button class="pri" data-a="backup">Baixar backup</button><button data-a="restaurar">Restaurar backup</button><button class="perigo" data-a="apagar">Apagar todos os dados</button></div></div>
+      <div class="folha ajuda"><h2>Rotina do mês</h2><ol><li>Em <b>Fechamento do mês</b>, clique em <b>Cobrar</b>. A mensagem já sai com as perguntas certas para a atividade do cliente. Quem envia é você, pelo seu WhatsApp.</li><li>Quando o cliente responder, clique em <b>Lançar resposta</b>, cole o texto e confira os valores antes de salvar.</li><li>Em <b>Limite do ano</b>, veja quem está perto do teto.</li><li>Em <b>DASN e relatórios</b>, use os totais prontos na declaração anual (prazo da DASN de 2026: 31/05/2027).</li></ol>
+      <h2>O que o painel não faz</h2><ul><li>Não envia mensagens sozinho, não emite nota e não transmite declaração.</li><li>Não valida se o valor informado pelo cliente está certo.</li><li>Não cobre automaticamente o MEI Caminhoneiro: cadastre o limite próprio na ficha do cliente.</li></ul>
+      <h2>LGPD</h2><p>Nenhum dado dos seus clientes é enviado para nós ou para a internet. O escritório é o controlador desses dados. Proteja o computador com senha e guarde os backups em local seguro.</p>
+      <h2 style="margin-top:18px">Regras usadas</h2><p>Versão ${esc(LIC.versao)}, conferida em ${esc(LIC.regras)}: LC 238/2026, Res. CGSN 140/2018 com as alterações das Res. 190, 195, 196 e 198/2026.</p></div>`;
+    }
+  };
+
+  function render() {
+    $('#abas').innerHTML = ABAS.map(([id, n]) => `<button role="tab" id="aba-${id}" aria-controls="tela" aria-selected="${id === aba}" data-aba="${id}">${n}</button>`).join('');
+    $('#tela').innerHTML = TELAS[aba]();
+  }
+  function abrir(html) { const d = $('#dlg'); d.innerHTML = html; if (!d.open) d.showModal(); return d; }
+  const fechar = () => $('#dlg').close();
+
+  function formCliente(c) {
+    const novo = !c; c = c || { atividades: ['servico'] };
+    if (novo && est.clientes.length >= MAX) return avisar('A demonstração aceita até 5 clientes. A versão completa não tem limite.');
+    const d = abrir(`<form><h2>${novo ? 'Cadastrar cliente' : 'Editar cliente'}</h2><div class="grade">
+      <div class="todo"><label for="f-nome">Nome ou empresa</label><input id="f-nome" required maxlength="120" value="${esc(c.nome)}"></div>
+      <div><label for="f-contato">Como chamar na mensagem</label><input id="f-contato" maxlength="60" value="${esc(c.contato)}"></div>
+      <div><label for="f-wpp">WhatsApp com DDD</label><input id="f-wpp" inputmode="tel" value="${esc(c.whatsapp)}"></div>
+      <div><label for="f-cnpj">CNPJ (opcional)</label><input id="f-cnpj" maxlength="20" value="${esc(c.cnpj)}"></div>
+      <div><label for="f-ab">Mês de abertura do MEI</label><input id="f-ab" type="month" max="2028-12" value="${esc(c.abertura)}"></div>
+      <div class="todo"><label>Atividades</label>${MF.ATIVIDADES.map(a => `<label class="marcar"><input type="checkbox" name="at" value="${a.id}" ${c.atividades.includes(a.id) ? 'checked' : ''}>${a.nome}</label>`).join('')}</div>
+      <div class="todo"><label for="f-lim">Limite anual próprio (só para casos especiais, como caminhoneiro)</label><input id="f-lim" inputmode="decimal" value="${c.limiteProprio ? (c.limiteProprio / 100).toLocaleString('pt-BR') : ''}"></div>
+      </div><div class="aviso ruim" id="f-erro" hidden></div><div class="pe">${novo ? '' : '<button type="button" class="perigo esq" id="f-del">Excluir cliente</button>'}<button type="button" data-x>Cancelar</button><button class="pri">Salvar</button></div></form>`);
+    $('form', d).onsubmit = (e) => {
+      e.preventDefault();
+      const at = $$('[name=at]:checked', d).map(x => x.value), erro = (t) => { $('#f-erro').textContent = t; $('#f-erro').hidden = false; };
+      const nome = $('#f-nome').value.trim(), w = $('#f-wpp').value.trim(), lt = $('#f-lim').value.trim(), lp = lt ? MF.lerValor(lt) : null;
+      if (!nome) return erro('Informe o nome.');
+      if (!at.length) return erro('Marque pelo menos uma atividade.');
+      if (w && !MF.telefone(w)) return erro('O WhatsApp precisa ter DDD e número, por exemplo (62) 99999-0000.');
+      if (lt && !lp) return erro('O limite próprio precisa ser um valor maior que zero.');
+      const perde = novo ? [] : c.atividades.filter(a => !at.includes(a) && Object.values(c.receitas).some(r => r[a + '_sem'] || r[a + '_com']));
+      if (perde.length) return erro('Já existem valores lançados em ' + perde.map(a => MF.ATIVIDADES.find(x => x.id === a).nome).join(' e ') + '. Zere esses meses antes de desmarcar a atividade.');
+      const v = { nome, contato: $('#f-contato').value.trim(), whatsapp: w, cnpj: $('#f-cnpj').value.trim(), abertura: $('#f-ab').value, atividades: at, limiteProprio: lp };
+      if (novo) est.clientes.push(Object.assign({ id: novoId(), receitas: {}, cobrancas: {} }, v)); else Object.assign(c, v);
+      if (salvar()) avisar('Cliente salvo.'); fechar(); render();
+    };
+    if (!novo) $('#f-del').onclick = () => { if (confirm(`Excluir ${c.nome} e todos os meses lançados? Não dá para desfazer.`)) { est.clientes = est.clientes.filter(x => x !== c); salvar(); fechar(); render(); } };
+  }
+  const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function cobrar(c) {
+    const tel = MF.telefone(c.whatsapp);
+    const d = abrir(`<form><h2>Cobrar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><textarea class="msg" id="m-txt">${esc(MF.mensagem(c, comp, LIC.escritorio))}</textarea>${tel ? '' : '<div class="aviso">Este cliente está sem WhatsApp válido. Copie a mensagem ou complete o cadastro.</div>'}<div class="pe"><button type="button" data-x class="esq">Fechar</button><button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
+    const marca = () => { (c.cobrancas = c.cobrancas || {})[comp] = hoje.getFullYear() + '-' + pad(hoje.getMonth() + 1) + '-' + pad(hoje.getDate()); salvar(); render(); };
+    $('#m-cop').onclick = async () => { await copiar($('#m-txt').value); marca(); };
+    $('form', d).onsubmit = (e) => { e.preventDefault(); if (!tel) return; window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent($('#m-txt').value), '_blank', 'noopener'); marca(); fechar(); };
+  }
+
+  function lancar(c) {
+    const cs = MF.campos(c), r = c.receitas[comp] || {}, br = (v) => v === undefined ? '' : (v / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    const d = abrir(`<form><h2>${esc(c.nome)}, ${MF.nomeMes(comp)}</h2><label for="l-txt">Cole a resposta do cliente</label><textarea id="l-txt" rows="3" placeholder="A 1.500, B 800"></textarea><div class="pe" style="margin:8px 0 0;justify-content:flex-start"><button type="button" id="l-ler">Ler valores</button></div><div id="l-av" class="aviso" hidden></div><div class="grade" style="margin-top:14px">${cs.map(k => `<div><label for="l-${k.chave}">${k.letra}) ${k.texto}</label><input id="l-${k.chave}" inputmode="decimal" value="${br(r[k.chave])}"></div>`).join('')}</div><p style="margin-top:14px">Total: <b class="num" id="l-tot"></b></p><div class="pe">${c.receitas[comp] ? '<button type="button" class="perigo esq" id="l-del">Apagar este mês</button>' : ''}<button type="button" data-x>Cancelar</button><button class="pri">Conferi, salvar</button></div></form>`);
+    const av = (t, k) => { const o = $('#l-av'); o.textContent = t; o.className = 'aviso ' + (k || ''); o.hidden = !t; };
+    const total = () => { $('#l-tot').textContent = MF.fmt(cs.reduce((s, k) => s + (MF.lerValor($('#l-' + k.chave).value) || 0), 0)); };
+    $('#l-ler').onclick = () => { const p = MF.lerResposta(c, $('#l-txt').value); cs.forEach(k => { if (p.valores[k.chave] !== undefined) $('#l-' + k.chave).value = br(p.valores[k.chave]); }); av(p.avisos.join(' ') || 'Li todos os valores. Confira antes de salvar.', p.ok ? (p.avisos.length ? '' : 'bom') : 'ruim'); total(); };
+    $('.grade', d).oninput = total; total();
+    if ($('#l-del')) $('#l-del').onclick = () => { if (confirm('Apagar os valores deste mês?')) { delete c.receitas[comp]; salvar(); fechar(); render(); } };
+    $('form', d).onsubmit = (e) => {
+      e.preventDefault(); const v = {};
+      for (const k of cs) { const t = $('#l-' + k.chave).value.trim(), n = MF.lerValor(t); if (t === '' || n === null) { av(`Preencha a linha ${k.letra} com um valor. Use 0 se não houve venda.`, 'ruim'); $('#l-' + k.chave).focus(); return; } v[k.chave] = n; }
+      c.receitas[comp] = v; if (salvar()) avisar('Mês salvo.'); fechar(); render();
+    };
+  }
+
+  function imprimir(c) {
+    const r = MF.resumoAno(c, ano), linhas = Object.keys(c.receitas).filter(k => k.startsWith(ano + '-') && (!c.abertura || k >= c.abertura)).sort();
+    const f = (v) => MF.fmt(v || 0), l = (t, v, b) => `<tr><td>${b ? '<b>' + t + '</b>' : t}</td><td class="d num">${b ? '<b>' + f(v) + '</b>' : f(v)}</td></tr>`;
+    $('#impressao').innerHTML = linhas.map(k => {
+      const m = c.receitas[k], s = (a) => (m[a + '_sem'] || 0) + (m[a + '_com'] || 0), a27 = ano >= 2027;
+      const sem = a27 ? 'sem documento fiscal individual' : 'com dispensa da emissão de documento fiscal';
+      return `<div class="pagina"><h1>${a27 ? 'RESUMO MENSAL DE RECEITAS' : 'RELATÓRIO MENSAL DAS RECEITAS BRUTAS'}</h1><table><tr><td>CNPJ: ${esc(c.cnpj) || '____________________'}</td></tr><tr><td>Empreendedor individual: ${esc(c.nome)}</td></tr><tr><td>Período de apuração: ${MF.nomeMes(k)}</td></tr></table>
+      <table><tr><th colspan="2">RECEITA BRUTA MENSAL: REVENDA DE MERCADORIAS (COMÉRCIO)</th></tr>${l('I. Revenda de mercadorias ' + sem, m.comercio_sem)}${l('II. Revenda de mercadorias com documento fiscal emitido', m.comercio_com)}${l('III. Total das receitas com revenda de mercadorias (I + II)', s('comercio'), 1)}</table>
+      <table><tr><th colspan="2">RECEITA BRUTA MENSAL: VENDA DE PRODUTOS INDUSTRIALIZADOS (INDÚSTRIA)</th></tr>${l('IV. Venda de produtos industrializados ' + sem, m.industria_sem)}${l('V. Venda de produtos industrializados com documento fiscal emitido', m.industria_com)}${l('VI. Total das receitas com venda de produtos industrializados (IV + V)', s('industria'), 1)}</table>
+      <table><tr><th colspan="2">RECEITA BRUTA MENSAL: PRESTAÇÃO DE SERVIÇOS</th></tr>${l('VII. Receita com prestação de serviços ' + sem, m.servico_sem)}${l('VIII. Receita com prestação de serviços com documento fiscal emitido', m.servico_com)}${l('IX. Total das receitas com prestação de serviços (VII + VIII)', s('servico'), 1)}</table>
+      <table>${l('X. Total geral das receitas brutas no mês (III + VI + IX)', MF.somaMes(m), 1)}</table><p>Local e data: ______________________________</p><div class="ass">Assinatura do empresário</div>${LIC.demo ? '<p class="md">Impresso na demonstração do Mês Fechado. Dados fictícios.</p>' : ''}</div>`;
+    }).join('');
+    window.print();
+  }
+
+  const ACOES = {
+    novo: () => formCliente(), editar: (c) => formCliente(c), cobrar, lancar, imprimir,
+    modelo: () => baixar('modelo-clientes.csv', '\uFEFFnome;cnpj;whatsapp;atividade;abertura\r\nMaria Exemplo;;(62) 99999-0000;Comércio e serviços;03/2022\r\n', 'text/csv'),
+    csv: () => arquivo('.csv,text/csv', (t) => {
+      const r = MF.lerCSV(t), vagas = MAX - est.clientes.length, nomes = new Set(est.clientes.map(c => c.nome.toLowerCase()));
+      const novos = r.clientes.filter(c => !nomes.has(c.nome.toLowerCase())), rep = r.clientes.length - novos.length, entra = novos.slice(0, vagas);
+      entra.forEach(c => est.clientes.push(Object.assign({ id: novoId(), contato: '', limiteProprio: null, receitas: {}, cobrancas: {} }, c))); if (entra.length) salvar(); aba = 'clientes'; render();
+      const msgs = [...r.erros]; if (rep) msgs.push(`${rep} já cadastrado(s), ignorado(s).`); if (novos.length > entra.length) msgs.push(`A demonstração aceita até 5 clientes; ${novos.length - entra.length} ficaram de fora.`);
+      const d = abrir(`<form><h2>${entra.length} cliente(s) importado(s)</h2>${msgs.length ? `<ul>${msgs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p>Tudo certo com o arquivo.</p>'}<div class="pe"><button class="pri">Fechar</button></div></form>`); $('form', d).onsubmit = (e) => { e.preventDefault(); fechar(); };
+    }),
+    expdasn: () => { const q = (s) => { s = String(s); return '"' + (/^[=+\-@\t]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; }, n = (v) => (v / 100).toFixed(2).replace('.', ','); baixar(`dasn-${ano}.csv`, '\uFEFFcliente;cnpj;comercio_industria_transporte;servicos;total;meses_faltando\r\n' + ordenados().filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => { const r = MF.resumoAno(c, ano); return [q(c.nome), q(c.cnpj || ''), n(r.dasn.icms), n(r.dasn.servicos), n(r.total), r.faltando.length].join(';'); }).join('\r\n'), 'text/csv'); },
+    backup: () => { est.backup = Date.now(); salvar(); baixar(`mes-fechado-backup-${compAtual}-${pad(hoje.getDate())}.json`, JSON.stringify(est), 'application/json'); render(); },
+    restaurar: () => arquivo('.json,application/json', (t) => {
+      let s; try { s = JSON.parse(t); } catch (e) { return avisar('Este arquivo não é um backup válido.'); }
+      const ids = MF.ATIVIDADES.map(a => a.id);
+      const ok = s && Array.isArray(s.clientes) && s.clientes.every(c => c && typeof c.nome === 'string' && /^\w+$/.test(c.id) && Array.isArray(c.atividades) && c.atividades.every(a => ids.includes(a)) && c.receitas && typeof c.receitas === 'object' && (!c.abertura || /^\d{4}-\d{2}$/.test(c.abertura)));
+      if (!ok) return avisar('Este arquivo não é um backup válido do Mês Fechado.');
+      if (s.clientes.length > MAX) return avisar('Este backup tem mais clientes do que a demonstração aceita.');
+      if (est.clientes.length && !confirm(`Substituir os ${est.clientes.length} clientes atuais pelos ${s.clientes.length} do backup?`)) return;
+      est = s; salvar(); render(); avisar('Backup restaurado.');
+    }),
+    apagar: () => { if (confirm('Apagar todos os clientes e meses deste navegador? Baixe um backup antes. Não dá para desfazer.')) { est = { v: 1, clientes: [], backup: null }; salvar(); render(); } }
+  };
+  function arquivo(tipos, cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = tipos; i.onchange = async () => { if (!i.files[0]) return; const b = await i.files[0].arrayBuffer(); let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { t = new TextDecoder('windows-1252').decode(b); } cb(t); }; i.click(); }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.aba) { aba = b.dataset.aba; render(); $('#aba-' + aba).focus(); }
+    else if ('x' in b.dataset) fechar();
+    else if (b.dataset.a) ACOES[b.dataset.a](b.dataset.id ? cli(b.dataset.id) : undefined);
+  });
+  document.addEventListener('change', (e) => { if (e.target.id === 'comp' && /^\d{4}-\d{2}$/.test(e.target.value)) { comp = e.target.value; render(); } if (e.target.id === 'ano') { ano = +e.target.value; render(); } });
+  $('#lic').textContent = LIC.demo ? 'Versão de demonstração' : 'Licenciado para ' + LIC.escritorio; $('#demo').hidden = !LIC.demo;
+  render();
+})();
+</script></body></html>

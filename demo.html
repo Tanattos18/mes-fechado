@@ -23,6 +23,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--azul
 header.top{background:var(--tinta);color:#fff;padding:12px 20px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
 header.top .lic{margin-left:auto;font-size:14px;color:#c6cdea}
 .demo{background:var(--alerta2);color:#6a4500;padding:9px 20px;font-size:14px}
+.passos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 7px}.passos b{margin-right:6px;font-size:15px}.passos button{min-height:38px;padding:7px 13px;font-size:14px}
 nav.abas{background:var(--folha);border-bottom:1px solid var(--linha);display:flex;overflow-x:auto;padding:0 12px}
 nav.abas button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:14px 13px 11px;color:var(--suave);white-space:nowrap}
 nav.abas button[aria-selected=true]{color:var(--azul);border-bottom-color:var(--azul)}
@@ -49,12 +50,13 @@ textarea.msg{min-height:210px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:9px;max-width:calc(100vw - 24px);z-index:99}
 .ajuda h2{margin-top:6px}.ajuda li{margin:6px 0}.ajuda ol,.ajuda ul{padding-left:22px;margin:8px 0 18px}
 #impressao{display:none}
-@media(max-width:640px){.grade{grid-template-columns:1fr}main{padding:16px 12px 70px}.barra h1{width:100%}}
+td select{min-width:142px}
+@media(max-width:640px){dialog form{padding:18px 14px}dialog td,dialog th{padding:9px 6px}.grade{grid-template-columns:1fr}main{padding:16px 12px 70px}.barra h1{width:100%}}
 @media print{body{background:#fff}body>*:not(#impressao){display:none!important}#impressao{display:block;color:#000;font-size:12pt}
 #impressao h1{font-size:15pt;text-align:center;margin-bottom:12pt}#impressao table{margin:8pt 0}#impressao td,#impressao th{border:1px solid #000;padding:5pt 7pt;color:#000;white-space:normal}#impressao .pagina{break-after:page}#impressao .pagina:last-child{break-after:auto}#impressao .ass{margin-top:44pt;border-top:1px solid #000;width:60%;padding-top:4pt}#impressao .md{color:#777;font-size:10pt;margin-top:20pt}}
 </style></head><body>
 <header class="top"><span class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="29" height="28" rx="4" fill="#2b3fbf"/><path d="M4 15h29" stroke="#fff" stroke-width="2"/><path d="M12 4v6M25 4v6" stroke="#161d3a" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-12 26 27)"><rect x="14" y="20" width="24" height="14" rx="3" fill="#fff" stroke="#c8321f" stroke-width="2.6"/><path d="M21 27l4 3.6 7-7" fill="none" stroke="#c8321f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Mês Fechado</span><span class="lic" id="lic"></span></header>
-<div class="demo" id="demo" hidden>Demonstração com clientes fictícios, limitada a 5 clientes, como se hoje fosse 15/01/2027. Não cadastre dados reais aqui.</div>
+<div class="demo" id="demo" hidden><div class="passos"><b>Experimente em três passos</b><button data-a="guia1">1. Ver a cobrança</button><button data-a="guia2">2. Ler uma resposta</button><button data-a="guia3">3. Ver as pendências</button><button data-a="recomecar">Recomeçar</button></div><p>Clientes fictícios, até 5, como se hoje fosse 15/01/2027. Não cadastre dados reais aqui.</p></div>
 <nav class="abas" role="tablist" aria-label="Seções" id="abas"></nav>
 <main id="tela"></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="impressao"></div>
@@ -551,7 +553,13 @@ textarea.msg{min-height:210px}
     window.print();
   }
 
+  /** Roteiro da demonstração: usa as mesmas telas do painel, com um cliente que ainda não respondeu. */
+  const noMes = () => { aba = 'mes'; comp = '2026-12'; render(); return ativosEm(comp).find(c => !c.receitas[comp]); };
   const ACOES = {
+    guia1() { const c = noMes(); if (c) cobrar(c); else avisar('Todos já responderam. Clique em Recomeçar para voltar ao início.'); },
+    guia2() { const c = noMes(); if (!c) return avisar('Todos já responderam. Clique em Recomeçar para voltar ao início.'); lancar(c); $('#l-txt').value = MF.campos(c).map((k, i) => `${k.letra.toLowerCase()} ${['3.200', '1 mil'][i] || '0'}`).join(', ') + '. DAS pago'; $('#l-ler').click(); },
+    guia3() { aba = 'pend'; render(); },
+    recomecar() { if (!LIC.demo) return; est = exemplo(); salvar(); aba = 'pend'; comp = '2026-12'; ano = 2026; render(); avisar('Demonstração reiniciada.'); },
     novo: () => formCliente(), editar: (c) => formCliente(c), cobrar: (c) => cobrar(c), sequencia, ficha, lancar, avisarcli, imprimir,
     modelo: () => baixar('modelo-clientes.csv', '\uFEFFnome;cnpj;whatsapp;atividade;abertura\r\nMaria Exemplo;;(62) 99999-0000;Comércio e serviços;03/2022\r\n', 'text/csv'),
     csv: () => arquivo('.csv,text/csv', (t) => {

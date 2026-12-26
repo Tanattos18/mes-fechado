@@ -35,6 +35,7 @@ th{text-align:left;font-size:13px;color:var(--suave);font-weight:600;padding:9px
 td{padding:11px 12px;border-bottom:1px solid #eaedf5;vertical-align:middle}tr:last-child td{border-bottom:0}
 td.d,th.d{text-align:right}td .acoes{display:flex;gap:6px;justify-content:flex-end}td button{padding:7px 11px;min-height:36px;font-size:14px}
 .total{display:flex;flex-wrap:wrap;gap:6px 26px;margin-bottom:14px;font-size:15px}.total b{font-size:19px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
 .medidor{height:7px;background:#e6eaf4;border-radius:4px;min-width:110px;overflow:hidden;margin-top:5px}.medidor i{display:block;height:100%;background:var(--ok)}
 .medidor.al i{background:#d99a14}.medidor.ru i{background:var(--carimbo)}
 .vazio{text-align:center;padding:44px 16px}.vazio h2{font-size:21px;margin-bottom:8px}.vazio p{max-width:52ch;margin:0 auto 18px;color:var(--suave)}.vazio div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -53,11 +54,11 @@ textarea.msg{min-height:210px}
 #impressao h1{font-size:15pt;text-align:center;margin-bottom:12pt}#impressao table{margin:8pt 0}#impressao td,#impressao th{border:1px solid #000;padding:5pt 7pt;color:#000;white-space:normal}#impressao .pagina{break-after:page}#impressao .pagina:last-child{break-after:auto}#impressao .ass{margin-top:44pt;border-top:1px solid #000;width:60%;padding-top:4pt}#impressao .md{color:#777;font-size:10pt;margin-top:20pt}}
 </style></head><body>
 <header class="top"><span class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="29" height="28" rx="4" fill="#2b3fbf"/><path d="M4 15h29" stroke="#fff" stroke-width="2"/><path d="M12 4v6M25 4v6" stroke="#161d3a" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-12 26 27)"><rect x="14" y="20" width="24" height="14" rx="3" fill="#fff" stroke="#c8321f" stroke-width="2.6"/><path d="M21 27l4 3.6 7-7" fill="none" stroke="#c8321f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Mês Fechado</span><span class="lic" id="lic"></span></header>
-<div class="demo" id="demo" hidden>Demonstração com clientes fictícios, limitada a 5 clientes. Não cadastre dados reais aqui.</div>
+<div class="demo" id="demo" hidden>Demonstração com clientes fictícios, limitada a 5 clientes, como se hoje fosse 15/01/2027. Não cadastre dados reais aqui.</div>
 <nav class="abas" role="tablist" aria-label="Seções" id="abas"></nav>
 <main id="tela"></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="impressao"></div>
-<script>window.MF_LICENCA={"versao":"1.1.0","regras":"26/12/2026","id":"demo","escritorio":"Exemplo Contabilidade","demo":true};</script><script>/* Mês Fechado — motor de regras (sem DOM). Valores sempre em centavos inteiros. */
+<script>window.MF_LICENCA={"versao":"1.2.0","regras":"26/12/2026","id":"demo","escritorio":"Exemplo Contabilidade","demo":true};</script><script>/* Mês Fechado — motor de regras (sem DOM). Valores sempre em centavos inteiros. */
 (function (root) {
   'use strict';
 
@@ -110,16 +111,32 @@ textarea.msg{min-height:210px}
     const nome = String(cliente.contato || cliente.nome || '').trim().split(/\s+/)[0];
     return `Oi, ${nome}! Aqui é do escritório ${escritorio}.\n\n` +
       `Para fechar ${nomeMes(comp)}, me responda com o total de cada linha:\n\n` +
-      campos(cliente).map(c => `${c.letra}) ${c.texto}: R$ `).join('\n') +
+      campos(cliente).map(c => `${c.letra}) ${c.texto}: R$ `).join('\n') + (dasPedido(cliente, comp) ? `\n\nE o DAS de ${nomeMes(dasPedido(cliente, comp))}, com vencimento em ${br(vencimentoDAS(dasPedido(cliente, comp)))}? Responda DAS PAGO ou DAS ABERTO.` : '') +
       `\n\nExemplo: ${campos(cliente).slice(0, 2).map((c, i) => c.letra + ' ' + ['1.500', '800'][i]).join(', ')}.\n` +
       'Se não vendeu nada no mês, responda ZERO.';
   }
 
   /** Interpreta a resposta do cliente. Nunca adivinha em silêncio: devolve avisos para conferência. */
   function lerResposta(cliente, texto) {
+    if (!String(texto || '').trim()) return { ok: false, valores: {}, avisos: ['Cole a resposta do cliente.'] };
+    const d = lerDAS(texto);
+    if (!d.resto) return { ok: false, valores: {}, das: d.das, avisos: d.avisos.concat('Só encontrei a resposta sobre o DAS. Falta o faturamento.') };
+    const r = lerValores(cliente, d.resto); r.avisos = d.avisos.concat(r.avisos); if (d.das) r.das = d.das; return r;
+  }
+
+  /** Separa o que o cliente disse sobre o DAS do restante da resposta. */
+  function lerDAS(texto) {
+    const meio = '(?:\\s+de\\s+[a-zç]+(?:\\s+de\\s+\\d{4})?)?\\s*[:=-]?\\s*(?:(?:j[áa]|ainda|foi|est[áa]|t[áa]|ficou|em)\\s+)*';
+    const nao = new RegExp('(?:ainda\\s+)?n[ãa]o\\s+paguei\\s+(?:o\\s+)?das(?![a-zà-ú])|(?<![a-zà-ú])das' + meio + '(?:aberto|atrasad[oa]|atraso|pendente|n[ãa]o(?:\\s+(?:foi\\s+)?(?:pago|paguei))?)(?![a-zà-ú])', 'gi');
+    const sim = new RegExp('(?:j[áa]\\s+)?paguei\\s+(?:o\\s+)?das(?![a-zà-ú])|(?<![a-zà-ú])das' + meio + '(?:pago|paga|paguei|quitado|ok|sim|dia)(?![a-zà-ú])', 'gi');
+    let t = String(texto).split('\n').filter(l => !/DAS PAGO ou DAS ABERTO/i.test(l)).join('\n'), n = 0, s = 0;
+    t = t.replace(nao, () => { n++; return ' '; }).replace(sim, () => { s++; return ' '; }).replace(/^[\s,;.]+|[\s,;.]+$/g, '').replace(/^e\s+o$|\s+e(?:\s+o)?$/i, '');
+    return { resto: t.trim(), das: n && s ? undefined : n ? 'aberto' : s ? 'pago' : undefined, avisos: n && s ? ['A resposta sobre o DAS ficou contraditória. Confira com o cliente.'] : [] };
+  }
+
+  function lerValores(cliente, texto) {
     const cs = campos(cliente), valores = {}, avisos = [];
     const t = String(texto || '').trim();
-    if (!t) return { ok: false, valores, avisos: ['Cole a resposta do cliente.'] };
     if (/-\s*\d/.test(t.replace(/([A-F])\s*-\s*/gi, '$1 '))) avisos.push('Há um valor com sinal de menos. Confira com o cliente.');
     if (!/\d/.test(t)) {
       if (/\bzero\b|\bnada\b|n[ãa]o\s+(vendi|tive|houve|teve|faturei)|sem\s+(movimento|vendas?|faturamento)/i.test(t)) {
@@ -231,11 +248,59 @@ textarea.msg{min-height:210px}
     return { clientes, erros };
   }
 
+  const br = (iso) => iso.split('-').reverse().join('/');
+  const somaMeses = (comp, n) => { const [a, m] = comp.split('-').map(Number), t = a * 12 + m - 1 + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
+  const curto = (comp) => MESES[+comp.slice(5) - 1].slice(0, 3) + '/' + comp.slice(0, 4);
+
+  /** Dia sem expediente bancário: fim de semana, feriado nacional, Carnaval, Sexta-feira Santa e Corpus Christi. */
+  function semBanco(d) {
+    const s = d.getUTCDay(), a = d.getUTCFullYear(), md = d.toISOString().slice(5, 10);
+    if (s === 0 || s === 6 || ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].includes(md)) return true;
+    const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+    const l = i - (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7, mes = 3 + Math.floor((l + 40) / 44), pascoa = Date.UTC(a, mes - 1, l + 28 - 31 * Math.floor(mes / 4));
+    return [-48, -47, -2, 60].includes(Math.round((d - pascoa) / 864e5));
+  }
+  /** O DAS vence dia 20 do mês seguinte; sem expediente bancário, no próximo dia útil (manual do PGMEI, Receita Federal). */
+  function vencimentoDAS(comp) {
+    const d = new Date(somaMeses(comp, 1) + '-20T00:00:00Z'); while (semBanco(d)) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10);
+  }
+  /** Ao fechar um mês, o DAS que acabou de vencer é o do mês anterior. null se o MEI ainda não existia. */
+  const dasPedido = (cliente, comp) => { const p = somaMeses(comp, -1); return !cliente.abertura || cliente.abertura <= p ? p : null; };
+
+  /** Perdão da LC 238/2026, art. 5º, § 4º: seis meses de DAS em dia. O Ministério do Empreendedorismo indica as competências de jan a jun/2027.
+      As que venceram logo depois da publicação da lei (out a dez/2026) ficam como atenção, porque o texto da lei permite essa leitura. */
+  const janelaPerdao = (comp) => comp >= '2027-01' && comp <= '2027-06' ? 'exigida' : comp >= '2026-10' && comp <= '2026-12' ? 'atencao' : null;
+
+  /** O que precisa de atenção neste cliente, do mais grave (3) ao mais leve (1). */
+  function pendencias(c, hoje) {
+    const out = [], ano = +hoje.slice(0, 4), atual = hoje.slice(0, 7), das = c.das || {}, add = (grau, texto) => out.push({ grau, texto });
+    const lista = (cs) => cs.map(curto).join(', ');
+    const abertos = Object.keys(das).filter(k => das[k] === 'aberto' && vencimentoDAS(k) < hoje).sort();
+    if (c.perdao && abertos.some(k => janelaPerdao(k) === 'exigida')) add(3, 'Risco de perder o perdão da dívida (LC 238/2026)');
+    else if (c.perdao && abertos.some(k => janelaPerdao(k))) add(2, 'Tem dívida perdoada e DAS vencido depois da lei: regularize');
+    if (abertos.length) add(3, 'DAS em aberto: ' + lista(abertos));
+    let ult = somaMeses(atual, -1); while (vencimentoDAS(ult) >= hoje) ult = somaMeses(ult, -1);
+    if (!das[ult] && (!c.abertura || c.abertura <= ult)) add(1, 'DAS de ' + curto(ult) + ' sem informação');
+    if (hoje >= '2026-12-01' && hoje <= '2027-01-29') { const t = transicao2027(resumoAno(c, 2026).total, c.abertura); if (!c.limiteProprio && t.faixa === 'pedido') add(3, 'Novo pedido do Simei até 29/01/2027'); if (!c.limiteProprio && t.faixa === 'nao') add(3, 'Não pode optar pelo Simei em janeiro de 2027'); }
+    const r = resumoAno(c, ano);
+    if (r.informados && (r.nivel === 'acima' || r.nivel === 'acima20')) add(3, `Passou do limite de ${ano}`);
+    else if (r.informados && r.nivel === 'perto') add(2, `Usou ${Math.floor(r.uso * 100)}% do limite de ${ano}`);
+    else if (r.informados && r.nivel === 'ritmo') add(2, `Neste ritmo, passa do limite de ${ano}`);
+    const ant = ano - 1, faltaDe = (a, ate) => resumoAno(c, a).faltando.filter(k => k < ate);
+    let falta = faltaDe(ano, atual);
+    if (ant >= 2026 && mesesAtivos(c.abertura, ant) && !(c.dasn || {})[ant]) {
+      falta = faltaDe(ant, atual).concat(falta);
+      if (hoje > ano + '-05-31') add(3, `DASN de ${ant} atrasada`); else add(hoje >= ano + '-04-01' ? 2 : 1, `DASN de ${ant} a entregar até 31/05`);
+    }
+    if (falta.length) add(1, falta.length > 3 ? `Faltam ${falta.length} meses de faturamento` : 'Falta o faturamento de ' + lista(falta));
+    return out.sort((a, b) => b.grau - a.grau);
+  }
+
   /** Situação da licença numa data ISO. Sem validade = licença permanente. Vencida: 15 dias de tolerância e depois só consulta. */
   function licenca(lic, hoje) {
     if (!lic.validade) return { estado: 'permanente', dias: null };
     const d = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5, dias = d(lic.validade) - d(hoje);
-    return { estado: dias > 30 ? 'ativa' : dias >= 0 ? 'vencendo' : dias >= -15 ? 'tolerancia' : 'consulta', dias };
+    return { estado: dias > 30 ? 'ativa' : dias >= 0 ? 'vencendo' : dias >= -15 && !lic.teste ? 'tolerancia' : 'consulta', dias };
   }
 
   /** Aviso sobre o limite do ano, para o contador enviar ao cliente. null se não há mês lançado ou limite. */
@@ -256,7 +321,7 @@ textarea.msg{min-height:210px}
     return /^55\d{10,11}$/.test(d) ? d : null;
   }
 
-  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone, licenca, avisoLimite };
+  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone, licenca, avisoLimite, br, somaMeses, curto, vencimentoDAS, dasPedido, janelaPerdao, lerDAS, pendencias };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MF = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>(function () {
@@ -267,7 +332,8 @@ textarea.msg{min-height:210px}
   const hoje = new Date(), pad = (n) => String(n).padStart(2, '0');
   const compAtual = hoje.getFullYear() + '-' + pad(hoje.getMonth() + 1);
   const SIT = MF.licenca(LIC, compAtual + '-' + pad(hoje.getDate())), CHEIO = LIC.demo ? 'A demonstração aceita até 5 clientes.' : `Seu plano aceita até ${MAX} clientes MEI.`;
-  const ABAS = [['mes', 'Fechamento do mês'], ['clientes', 'Clientes'], ['limite', 'Limite do ano'], ['dasn', 'DASN e relatórios'], ['t27', 'Transição 2027'], ['ajuda', 'Ajuda e backup']];
+  const HOJE = LIC.demo ? '2027-01-15' : compAtual + '-' + pad(hoje.getDate()), DAS = { pago: ['ok', 'Pago'], aberto: ['ru', 'Em aberto'] };
+  const ABAS = [['pend', 'Pendências'], ['mes', 'Fechamento do mês'], ['clientes', 'Clientes'], ['limite', 'Limite do ano'], ['dasn', 'DASN e relatórios'], ['t27', 'Transição 2027'], ['ajuda', 'Ajuda e backup']];
   let est = carregar(), aba = (ABAS.find(a => '#' + a[0] === location.hash) || ABAS[0])[0], comp = LIC.demo ? '2026-12' : compAtual, ano = LIC.demo ? 2026 : hoje.getFullYear();
 
   function carregar() {
@@ -290,7 +356,9 @@ textarea.msg{min-height:210px}
       c('d3', 'Exemplo Moda Fitness', 'Renata', ['comercio'], '2022-08', [8200, 8600, 9100, 8800, 9400, 9000, 9300, 8900, 9600, 9200, 9500, 9400].map(v => v ? k(v - 1500, 1500) : null)),
       c('d4', 'Exemplo Elétrica Residencial', 'Jorge', ['servico'], '2026-07', [5200, 5600, 6100, 6000, 6400, 0].map(v => v ? s(v - 2000, 2000) : null))
     ];
-    L[1].cobrancas['2026-12'] = '2026-12-26';
+    L[1].cobrancas['2026-12'] = '2027-01-11';
+    L.forEach(x => { x.das = {}; x.dasn = {}; for (let m = 1; m < 12; m++) { const k = '2026-' + pad(m); if (x.abertura <= k) x.das[k] = 'pago'; } });
+    L[0].perdao = true; L[0].das['2026-11'] = 'aberto'; delete L[3].das['2026-11'];
     return { v: 1, backup: null, clientes: L };
   }
   function avisar(t) { const o = $('#toast'); o.textContent = t; o.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(() => { o.hidden = true; }, 4500); }
@@ -309,21 +377,29 @@ textarea.msg{min-height:210px}
   }
 
   const TELAS = {
+    pend() {
+      const topo = `<div class="barra"><h1>Quem precisa de atenção</h1></div>`;
+      if (!est.clientes.length) return topo + vazio();
+      const L = est.clientes.map(c => [c, MF.pendencias(c, HOJE)]).sort((a, b) => (b[1][0] || { grau: 0 }).grau - (a[1][0] || { grau: 0 }).grau || b[1].length - a[1].length || a[0].nome.localeCompare(b[0].nome, 'pt-BR'));
+      const urg = L.filter(x => x[1][0] && x[1][0].grau === 3).length, livres = L.filter(x => !x[1].length).length;
+      return topo + `<div class="total"><span><b class="num">${urg}</b> ${urg === 1 ? 'cliente com urgência' : 'clientes com urgência'}</span><span><b class="num">${livres}</b> sem pendência</span></div>
+      <div class="folha rolar"><table><thead><tr><th>Cliente</th><th>O que falta</th><th></th></tr></thead><tbody>${L.map(([c, p]) => `<tr><td><b>${esc(c.nome)}</b></td><td><div class="tags">${p.map(x => `<span class="tag ${['', '', 'al', 'ru'][x.grau]}">${esc(x.texto)}</span>`).join('') || '<span class="tag ok">Em dia</span>'}</div></td><td><div class="acoes"><button data-a="ficha" data-id="${c.id}">Abrir ficha</button></div></td></tr>`).join('')}</tbody></table></div>`;
+    },
     mes() {
       const L = ativosEm(comp), rec = L.filter(c => c.receitas[comp]), soma = L.reduce((s, c) => s + MF.somaMes(c.receitas[comp]), 0), sn = L.reduce((s, c) => s + MF.semNota(c.receitas[comp]), 0);
-      const topo = `<div class="barra"><h1>Fechamento de ${MF.nomeMes(comp)}</h1><div><label for="comp">Mês</label><input type="month" id="comp" value="${comp}" min="2025-01" max="2028-12"></div></div>`;
+      const topo = `<div class="barra"><h1>Fechamento de ${MF.nomeMes(comp)}</h1><div><label for="comp">Mês</label><input type="month" id="comp" value="${comp}" min="2025-01" max="2028-12"></div>${est.clientes.length ? '<button class="pri" data-a="sequencia">Cobrar todos em sequência</button>' : ''}</div>`;
       if (!est.clientes.length) return topo + vazio();
       const nota27 = comp >= '2027-01' && sn ? `<div class="aviso">Há ${MF.fmt(sn)} em vendas sem nota neste mês. Se foram para pessoa física, o MEI pode emitir um documento consolidado até ${pad(MF.ultimoDia(comp))}/${comp.slice(5)}/${comp.slice(0, 4)}, ou usar a DASN-Simei como documento fiscal (art. 106-C da Res. CGSN 140/2018). Se houve venda para CNPJ, ela precisa de nota própria.</div>` : '';
       return topo + `<div class="total"><span><b class="num">${rec.length} de ${L.length}</b> clientes responderam</span><span><b class="num">${MF.fmt(soma)}</b> informados</span></div>${nota27}
-      <div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Total do mês</th><th></th></tr></thead><tbody>${L.map(c => {
+      <div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Total do mês</th><th>DAS de ${MF.curto(MF.somaMeses(comp, -1))}</th><th></th></tr></thead><tbody>${L.map(c => {
         const r = c.receitas[comp], cb = (c.cobrancas || {})[comp];
         const st = r ? '<span class="tag ok">Recebido</span>' : cb ? `<span class="tag al">Cobrado em ${esc(cb.split('-').reverse().slice(0, 2).join('/'))}</span>` : '<span class="tag">Não cobrado</span>';
-        return `<tr><td><b>${esc(c.nome)}</b></td><td>${st}</td><td class="d num">${r ? MF.fmt(MF.somaMes(r)) : 'Aguardando'}</td><td><div class="acoes"><button data-a="cobrar" data-id="${c.id}">${cb ? 'Cobrar de novo' : 'Cobrar'}</button><button class="${r ? '' : 'pri'}" data-a="lancar" data-id="${c.id}">${r ? 'Corrigir' : 'Lançar resposta'}</button></div></td></tr>`;
-      }).join('') || '<tr><td colspan="4">Nenhum cliente estava aberto neste mês.</td></tr>'}</tbody></table></div>`;
+        return `<tr><td><b>${esc(c.nome)}</b></td><td>${st}</td><td class="d num">${r ? MF.fmt(MF.somaMes(r)) : 'Aguardando'}</td><td>${tagDas(c, MF.dasPedido(c, comp))}</td><td><div class="acoes"><button data-a="cobrar" data-id="${c.id}">${cb ? 'Cobrar de novo' : 'Cobrar'}</button><button class="${r ? '' : 'pri'}" data-a="lancar" data-id="${c.id}">${r ? 'Corrigir' : 'Lançar resposta'}</button></div></td></tr>`;
+      }).join('') || '<tr><td colspan="5">Nenhum cliente estava aberto neste mês.</td></tr>'}</tbody></table></div>`;
     },
     clientes() {
       if (!est.clientes.length) return `<div class="barra"><h1>Clientes</h1></div>` + vazio();
-      return `<div class="barra"><h1>Clientes</h1><button data-a="csv">Importar CSV</button><button class="pri" data-a="novo">Cadastrar cliente</button></div><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Atividade</th><th>Abertura</th><th>WhatsApp</th><th></th></tr></thead><tbody>${ordenados().map(c => `<tr><td><b>${esc(c.nome)}</b>${c.cnpj ? `<br><span class="dica num">${esc(c.cnpj)}</span>` : ''}</td><td>${c.atividades.map(a => esc(MF.ATIVIDADES.find(x => x.id === a).nome.split(' (')[0])).join(', ')}</td><td class="num">${c.abertura ? esc(c.abertura.split('-').reverse().join('/')) : 'Não informada'}</td><td class="num">${MF.telefone(c.whatsapp) ? esc(c.whatsapp) : '<span class="tag al">Sem número válido</span>'}</td><td><div class="acoes"><button data-a="editar" data-id="${c.id}">Editar</button></div></td></tr>`).join('')}</tbody></table></div>`;
+      return `<div class="barra"><h1>Clientes</h1><button data-a="csv">Importar CSV</button><button class="pri" data-a="novo">Cadastrar cliente</button></div><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Atividade</th><th>Abertura</th><th>WhatsApp</th><th></th></tr></thead><tbody>${ordenados().map(c => `<tr><td><b>${esc(c.nome)}</b>${c.cnpj ? `<br><span class="dica num">${esc(c.cnpj)}</span>` : ''}</td><td>${c.atividades.map(a => esc(MF.ATIVIDADES.find(x => x.id === a).nome.split(' (')[0])).join(', ')}</td><td class="num">${c.abertura ? esc(c.abertura.split('-').reverse().join('/')) : 'Não informada'}</td><td class="num">${MF.telefone(c.whatsapp) ? esc(c.whatsapp) : '<span class="tag al">Sem número válido</span>'}</td><td><div class="acoes"><button data-a="ficha" data-id="${c.id}">Ficha</button><button data-a="editar" data-id="${c.id}">Editar</button></div></td></tr>`).join('')}</tbody></table></div>`;
     },
     limite() {
       const topo = `<div class="barra"><h1>Limite de ${ano}</h1>${selAno()}</div>`;
@@ -338,10 +414,10 @@ textarea.msg{min-height:210px}
     dasn() {
       const topo = `<div class="barra"><h1>DASN e relatórios de ${ano}</h1>${selAno()}<button data-a="expdasn">Baixar planilha</button></div>`;
       if (!est.clientes.length) return topo + vazio();
-      return topo + `<p class="dica" style="margin-bottom:14px">Totais nos dois campos que a DASN-Simei pede. ${ano <= 2026 ? 'O Relatório Mensal de Receitas Brutas (Anexo X) vale para receitas até 31/12/2026.' : 'A partir de 2027 o Anexo X deixa de ser exigido; o botão imprime um resumo mensal para o arquivo do cliente.'}</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th class="d">Comércio, indústria e transporte</th><th class="d">Serviços</th><th class="d">Total</th><th>Meses que faltam</th><th></th></tr></thead><tbody>${ordenados().filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => {
+      return topo + `<p class="dica" style="margin-bottom:14px">Totais nos dois campos que a DASN-Simei pede. ${ano <= 2026 ? 'O Relatório Mensal de Receitas Brutas (Anexo X) vale para receitas até 31/12/2026.' : 'A partir de 2027 o Anexo X deixa de ser exigido; o botão imprime um resumo mensal para o arquivo do cliente.'}</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th class="d">Comércio, indústria e transporte</th><th class="d">Serviços</th><th class="d">Total</th><th>Meses que faltam</th><th>Entrega</th><th></th></tr></thead><tbody>${ordenados().filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => {
         const r = MF.resumoAno(c, ano), f = r.faltando.map(x => MF.MESES[+x.slice(5) - 1].slice(0, 3)).join(', ');
-        return `<tr><td><b>${esc(c.nome)}</b></td><td class="d num">${MF.fmt(r.dasn.icms)}</td><td class="d num">${MF.fmt(r.dasn.servicos)}</td><td class="d num">${MF.fmt(r.total)}</td><td>${f ? `<span class="dica">${f}</span>` : '<span class="tag ok">Completo</span>'}</td><td><div class="acoes"><button data-a="imprimir" data-id="${c.id}" ${r.informados ? '' : 'disabled'}>Imprimir relatórios</button></div></td></tr>`;
-      }).join('') || '<tr><td colspan="6">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
+        return `<tr><td><b>${esc(c.nome)}</b></td><td class="d num">${MF.fmt(r.dasn.icms)}</td><td class="d num">${MF.fmt(r.dasn.servicos)}</td><td class="d num">${MF.fmt(r.total)}</td><td>${f ? `<span class="dica">${f}</span>` : '<span class="tag ok">Completo</span>'}</td><td>${(c.dasn || {})[ano] ? `<span class="tag ok">${esc(dataBR(c.dasn[ano]))}</span>` : '<span class="tag">Não entregue</span>'}</td><td><div class="acoes"><button data-a="ficha" data-id="${c.id}">Ficha</button><button data-a="imprimir" data-id="${c.id}" ${r.informados ? '' : 'disabled'}>Imprimir relatórios</button></div></td></tr>`;
+      }).join('') || '<tr><td colspan="7">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
     },
     t27() {
       const topo = `<div class="barra"><h1>Quem continua MEI em 2027</h1></div>`;
@@ -352,9 +428,9 @@ textarea.msg{min-height:210px}
     },
     ajuda() {
       return `<div class="barra"><h1>Ajuda e backup</h1></div><div class="folha"><h2>Backup</h2><p>Os dados ficam só neste navegador, neste computador. Limpar o histórico do navegador pode apagá-los. Baixe um backup depois de cada fechamento.</p><p class="dica" style="margin-top:6px">Último backup: ${est.backup ? new Date(est.backup).toLocaleString('pt-BR') : 'nenhum ainda'}.</p><div class="pe" style="justify-content:flex-start"><button class="pri" data-a="backup">Baixar backup</button><button data-a="restaurar">Restaurar backup</button><button class="perigo" data-a="apagar">Apagar todos os dados</button></div></div>
-      <div class="folha ajuda"><h2>Rotina do mês</h2><ol><li>Em <b>Fechamento do mês</b>, clique em <b>Cobrar</b>. A mensagem já sai com as perguntas certas para a atividade do cliente. Quem envia é você, pelo seu WhatsApp.</li><li>Quando o cliente responder, clique em <b>Lançar resposta</b>, cole o texto e confira os valores antes de salvar.</li><li>Em <b>Limite do ano</b>, veja quem está perto do teto.</li><li>Em <b>DASN e relatórios</b>, use os totais prontos na declaração anual (prazo da DASN de 2026: 31/05/2027).</li></ol>
-      <h2>O que o painel não faz</h2><ul><li>Não envia mensagens sozinho, não emite nota e não transmite declaração.</li><li>Não valida se o valor informado pelo cliente está certo.</li><li>Não cobre automaticamente o MEI Caminhoneiro: cadastre o limite próprio na ficha do cliente.</li></ul>
-      <h2>LGPD</h2><p>Nenhum dado dos seus clientes é enviado para nós ou para a internet. O escritório é o controlador desses dados. Proteja o computador com senha e guarde os backups em local seguro.</p>
+      <div class="folha ajuda"><h2>Rotina do mês</h2><ol><li>Comece por <b>Pendências</b>: os clientes com urgência aparecem primeiro.</li><li>Em <b>Fechamento do mês</b>, clique em <b>Cobrar</b>. A mensagem já sai com as perguntas certas para a atividade do cliente. Quem envia é você, pelo seu WhatsApp.</li><li>Quando o cliente responder, clique em <b>Lançar resposta</b>, cole o texto e confira os valores antes de salvar.</li><li>Em <b>Limite do ano</b>, veja quem está perto do teto.</li><li>Em <b>DASN e relatórios</b>, use os totais prontos na declaração anual (prazo da DASN de 2026: 31/05/2027).</li></ol>
+      <h2>O que o painel não faz</h2><ul><li>Não envia mensagens sozinho, não emite nota, não gera DAS e não transmite declaração.</li><li>Não consulta a Receita: a situação do DAS é a que o cliente informou ou a que você marcou na ficha. A guia sai no <a href="https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/Identificacao" target="_blank" rel="noopener">PGMEI</a>.</li><li>Não valida se o valor informado pelo cliente está certo.</li><li>Não cobre automaticamente o MEI Caminhoneiro: cadastre o limite próprio na ficha do cliente.</li></ul>
+      <h2>Perdão de dívidas do MEI</h2><p style="margin-bottom:18px">Marque na ficha quem teve dívida perdoada pela LC 238/2026. O perdão é cancelado se o MEI não pagar em dia o DAS por seis meses (art. 5º, § 4º). O <a href="https://www.gov.br/memp/pt-br/prospera-mei/perdao-de-divida" target="_blank" rel="noopener">Ministério do Empreendedorismo</a> indica os DAS de janeiro a junho de 2027, que vencem de fevereiro a julho. O painel também pede atenção aos DAS de outubro a dezembro de 2026, que venceram logo depois da lei.</p><h2>LGPD</h2><p>Nenhum dado dos seus clientes é enviado para nós ou para a internet. O escritório é o controlador desses dados. Proteja o computador com senha e guarde os backups em local seguro.</p>
       <h2 style="margin-top:18px">Regras usadas</h2><p>Versão ${esc(LIC.versao)}, conferida em ${esc(LIC.regras)}: LC 238/2026, Res. CGSN 140/2018 com as alterações das Res. 190, 195, 196 e 198/2026.</p></div>`;
     }
   };
@@ -394,14 +470,48 @@ textarea.msg{min-height:210px}
     };
     if (!novo) $('#f-del').onclick = () => { if (confirm(`Excluir ${c.nome} e todos os meses lançados? Não dá para desfazer.`)) { est.clientes = est.clientes.filter(x => x !== c); salvar(); fechar(); render(); } };
   }
+  const tagDas = (c, k) => { const s = k && DAS[(c.das || {})[k]]; return !k ? '<span class="dica">Não havia</span>' : s ? `<span class="tag ${s[0]}">${s[1]}</span>` : '<span class="tag">Sem informação</span>'; };
+  const opDas = (v) => [['', 'Sem informação'], ['pago', 'Pago'], ['aberto', 'Em aberto']].map(([k, n]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${n}</option>`).join('');
+  const grava = (obj, k, v) => { if (v) obj[k] = v; else delete obj[k]; };
+
+  function ficha(c) {
+    const so = SIT.estado === 'consulta' ? 'disabled' : '', meses = Array.from({ length: 12 }, (_, i) => ano + '-' + pad(i + 1)).filter(k => !c.abertura || k >= c.abertura), r = MF.resumoAno(c, ano), das = c.das || {};
+    const d = abrir(`<form><h2>${esc(c.nome)}</h2><div class="barra" style="margin-bottom:8px"><p style="margin-right:auto">Total de ${ano}: <b class="num">${MF.fmt(r.total)}</b>${r.limite ? ` de <span class="num">${MF.fmt(r.limite)}</span>` : ''}</p><div><label for="fc-ano">Ano</label><select id="fc-ano">${anos().map(a => `<option ${a === ano ? 'selected' : ''}>${a}</option>`).join('')}</select></div></div>
+      ${meses.length ? `<div class="rolar" style="max-height:44vh;overflow-y:auto"><table><thead><tr><th>Mês</th><th class="d">Faturamento</th><th>DAS</th><th>Vencimento</th></tr></thead><tbody>${meses.map(k => `<tr><td>${MF.MESES[+k.slice(5) - 1]}</td><td class="d num">${c.receitas[k] ? MF.fmt(MF.somaMes(c.receitas[k])) : 'Falta'}</td><td><select data-das="${k}" aria-label="DAS de ${MF.nomeMes(k)}" ${so}>${opDas(das[k])}</select></td><td class="num">${dataBR(MF.vencimentoDAS(k))}</td></tr>`).join('')}</tbody></table></div>` : '<p>O MEI ainda não estava aberto neste ano.</p>'}
+      <div class="grade" style="margin-top:14px"><div><label for="fc-dasn">DASN de ${ano} entregue em</label><input type="date" id="fc-dasn" min="${ano}-01-01" value="${esc((c.dasn || {})[ano])}" ${so}></div><label class="marcar" style="align-self:end"><input type="checkbox" id="fc-per" ${c.perdao ? 'checked' : ''} ${so}>Teve dívida perdoada pela LC 238/2026</label></div>
+      <div class="pe"><button type="button" class="esq" id="fc-ext" ${r.informados ? '' : 'disabled'}>Imprimir extrato do cliente</button><button type="button" data-x>Fechar</button>${so ? '' : '<button class="pri">Salvar</button>'}</div></form>`);
+    const guarda = () => { if (so) return; c.das = c.das || {}; c.dasn = c.dasn || {}; $$('[data-das]', d).forEach(s => grava(c.das, s.dataset.das, s.value)); grava(c.dasn, ano, $('#fc-dasn').value); c.perdao = $('#fc-per').checked; salvar(); };
+    $('#fc-ano').onchange = (e) => { e.stopPropagation(); guarda(); ano = +e.target.value; render(); ficha(c); };
+    $('#fc-ext').onclick = () => { guarda(); extrato(c); };
+    $('form', d).onsubmit = (e) => { e.preventDefault(); guarda(); fechar(); render(); avisar('Ficha salva.'); };
+  }
+
+  function extrato(c) {
+    const r = MF.resumoAno(c, ano), das = c.das || {}, meses = Array.from({ length: 12 }, (_, i) => ano + '-' + pad(i + 1)).filter(k => (!c.abertura || k >= c.abertura) && (c.receitas[k] || das[k]));
+    const sit = r.nivel === 'acima' || r.nivel === 'acima20' ? `O faturamento passou do limite em ${MF.fmt(r.total - r.limite)}. Fale com o escritório antes de vender mais.` : r.faltando.length && r.limite && r.projecao > r.limite ? `Se os outros meses seguirem a mesma média, o ano fecha perto de ${MF.fmt(r.projecao)}, acima do limite.` : r.limite ? `Ainda cabem ${MF.fmt(r.limite - r.total)} no limite do ano.` : '';
+    $('#impressao').innerHTML = `<div class="pagina"><h1>EXTRATO DO MEI, ${ano}</h1><p>${esc(LIC.escritorio)}</p><p><b>${esc(c.nome)}</b>${c.cnpj ? ', CNPJ ' + esc(c.cnpj) : ''}</p>
+      <table><tr><th>Mês</th><th>Faturamento informado</th><th>DAS</th></tr>${meses.map(k => `<tr><td>${MF.nomeMes(k)}</td><td class="d num">${c.receitas[k] ? MF.fmt(MF.somaMes(c.receitas[k])) : 'Falta'}</td><td>${DAS[das[k]] ? DAS[das[k]][1] : 'Sem informação'}</td></tr>`).join('')}</table>
+      <table><tr><td>Total do ano</td><td class="d num"><b>${MF.fmt(r.total)}</b></td></tr>${r.limite ? `<tr><td>Limite do ano</td><td class="d num">${MF.fmt(r.limite)}</td></tr>` : ''}<tr><td>Declaração anual (DASN)</td><td class="d">${(c.dasn || {})[ano] ? 'Entregue em ' + esc(dataBR(c.dasn[ano])) : 'Ainda não entregue'}</td></tr></table>
+      <p>${sit}</p><p class="md">Valores e pagamentos informados pelo cliente ao escritório. Emitido em ${dataBR(HOJE)}.${LIC.demo ? ' Demonstração com dados fictícios.' : ''}</p></div>`;
+    window.print();
+  }
+
+  /** Percorre quem ainda não respondeu, um por vez. Quem envia é sempre a pessoa. */
+  function sequencia() {
+    const fila = ativosEm(comp).filter(c => !c.receitas[comp]); let i = 0;
+    if (!fila.length) return avisar('Todos já responderam este mês.');
+    const passo = () => { if (i >= fila.length) { fechar(); return avisar('Fim da lista.'); } cobrar(fila[i], { n: i + 1, de: fila.length, seguir: () => { i++; passo(); } }); };
+    passo();
+  }
   const novoId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  function cobrar(c) {
+  function cobrar(c, seq) {
     const tel = MF.telefone(c.whatsapp);
-    const d = abrir(`<form><h2>Cobrar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><textarea class="msg" id="m-txt">${esc(MF.mensagem(c, comp, LIC.escritorio))}</textarea>${tel ? '' : '<div class="aviso">Este cliente está sem WhatsApp válido. Copie a mensagem ou complete o cadastro.</div>'}<div class="pe"><button type="button" data-x class="esq">Fechar</button><button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
-    const marca = () => { (c.cobrancas = c.cobrancas || {})[comp] = hoje.getFullYear() + '-' + pad(hoje.getMonth() + 1) + '-' + pad(hoje.getDate()); salvar(); render(); };
+    const d = abrir(`<form>${seq ? `<p class="dica num">${seq.n} de ${seq.de}</p>` : ''}<h2>Cobrar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><textarea class="msg" id="m-txt">${esc(MF.mensagem(c, comp, LIC.escritorio))}</textarea>${tel ? '' : '<div class="aviso">Este cliente está sem WhatsApp válido. Copie a mensagem ou complete o cadastro.</div>'}<div class="pe"><button type="button" data-x class="esq">Fechar</button>${seq ? '<button type="button" id="m-pula">Próximo</button>' : ''}<button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
+    if (seq) $('#m-pula').onclick = seq.seguir;
+    const marca = () => { (c.cobrancas = c.cobrancas || {})[comp] = HOJE; salvar(); render(); };
     $('#m-cop').onclick = async () => { await copiar($('#m-txt').value); marca(); };
-    $('form', d).onsubmit = (e) => { e.preventDefault(); if (!tel) return; window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent($('#m-txt').value), '_blank', 'noopener'); marca(); fechar(); };
+    $('form', d).onsubmit = (e) => { e.preventDefault(); if (!tel) return; window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent($('#m-txt').value), '_blank', 'noopener'); marca(); if (seq) seq.seguir(); else fechar(); };
   }
 
   function avisarcli(c) {
@@ -412,17 +522,17 @@ textarea.msg{min-height:210px}
   }
 
   function lancar(c) {
-    const cs = MF.campos(c), r = c.receitas[comp] || {}, br = (v) => v === undefined ? '' : (v / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-    const d = abrir(`<form><h2>${esc(c.nome)}, ${MF.nomeMes(comp)}</h2><label for="l-txt">Cole a resposta do cliente</label><textarea id="l-txt" rows="3" placeholder="A 1.500, B 800"></textarea><div class="pe" style="margin:8px 0 0;justify-content:flex-start"><button type="button" id="l-ler">Ler valores</button></div><div id="l-av" class="aviso" hidden></div><div class="grade" style="margin-top:14px">${cs.map(k => `<div><label for="l-${k.chave}">${k.letra}) ${k.texto}</label><input id="l-${k.chave}" inputmode="decimal" value="${br(r[k.chave])}"></div>`).join('')}</div><p style="margin-top:14px">Total: <b class="num" id="l-tot"></b></p><div class="pe">${c.receitas[comp] ? '<button type="button" class="perigo esq" id="l-del">Apagar este mês</button>' : ''}<button type="button" data-x>Cancelar</button><button class="pri">Conferi, salvar</button></div></form>`);
+    const kd = MF.dasPedido(c, comp), cs = MF.campos(c), r = c.receitas[comp] || {}, br = (v) => v === undefined ? '' : (v / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    const d = abrir(`<form><h2>${esc(c.nome)}, ${MF.nomeMes(comp)}</h2><label for="l-txt">Cole a resposta do cliente</label><textarea id="l-txt" rows="3" placeholder="A 1.500, B 800, DAS pago"></textarea><div class="pe" style="margin:8px 0 0;justify-content:flex-start"><button type="button" id="l-ler">Ler valores</button></div><div id="l-av" class="aviso" hidden></div><div class="grade" style="margin-top:14px">${cs.map(k => `<div><label for="l-${k.chave}">${k.letra}) ${k.texto}</label><input id="l-${k.chave}" inputmode="decimal" value="${br(r[k.chave])}"></div>`).join('')}${kd ? `<div class="todo"><label for="l-das">DAS de ${MF.nomeMes(kd)}</label><select id="l-das">${opDas((c.das || {})[kd])}</select></div>` : ''}</div><p style="margin-top:14px">Total: <b class="num" id="l-tot"></b></p><div class="pe">${c.receitas[comp] ? '<button type="button" class="perigo esq" id="l-del">Apagar este mês</button>' : ''}<button type="button" data-x>Cancelar</button><button class="pri">Conferi, salvar</button></div></form>`);
     const av = (t, k) => { const o = $('#l-av'); o.textContent = t; o.className = 'aviso ' + (k || ''); o.hidden = !t; };
     const total = () => { $('#l-tot').textContent = MF.fmt(cs.reduce((s, k) => s + (MF.lerValor($('#l-' + k.chave).value) || 0), 0)); };
-    $('#l-ler').onclick = () => { const p = MF.lerResposta(c, $('#l-txt').value); cs.forEach(k => { if (p.valores[k.chave] !== undefined) $('#l-' + k.chave).value = br(p.valores[k.chave]); }); av(p.avisos.join(' ') || 'Li todos os valores. Confira antes de salvar.', p.ok ? (p.avisos.length ? '' : 'bom') : 'ruim'); total(); };
+    $('#l-ler').onclick = () => { const p = MF.lerResposta(c, $('#l-txt').value); cs.forEach(k => { if (p.valores[k.chave] !== undefined) $('#l-' + k.chave).value = br(p.valores[k.chave]); }); if (kd && p.das) $('#l-das').value = p.das; av(p.avisos.join(' ') || 'Li todos os valores. Confira antes de salvar.', p.ok ? (p.avisos.length ? '' : 'bom') : 'ruim'); total(); };
     $('.grade', d).oninput = total; total();
     if ($('#l-del')) $('#l-del').onclick = () => { if (confirm('Apagar os valores deste mês?')) { delete c.receitas[comp]; salvar(); fechar(); render(); } };
     $('form', d).onsubmit = (e) => {
       e.preventDefault(); const v = {};
       for (const k of cs) { const t = $('#l-' + k.chave).value.trim(), n = MF.lerValor(t); if (t === '' || n === null) { av(`Preencha a linha ${k.letra} com um valor. Use 0 se não houve venda.`, 'ruim'); $('#l-' + k.chave).focus(); return; } v[k.chave] = n; }
-      c.receitas[comp] = v; if (salvar()) avisar('Mês salvo.'); fechar(); render();
+      c.receitas[comp] = v; if (kd) grava(c.das = c.das || {}, kd, $('#l-das').value); if (salvar()) avisar('Mês salvo.'); fechar(); render();
     };
   }
 
@@ -442,7 +552,7 @@ textarea.msg{min-height:210px}
   }
 
   const ACOES = {
-    novo: () => formCliente(), editar: (c) => formCliente(c), cobrar, lancar, avisarcli, imprimir,
+    novo: () => formCliente(), editar: (c) => formCliente(c), cobrar: (c) => cobrar(c), sequencia, ficha, lancar, avisarcli, imprimir,
     modelo: () => baixar('modelo-clientes.csv', '\uFEFFnome;cnpj;whatsapp;atividade;abertura\r\nMaria Exemplo;;(62) 99999-0000;Comércio e serviços;03/2022\r\n', 'text/csv'),
     csv: () => arquivo('.csv,text/csv', (t) => {
       const r = MF.lerCSV(t), vagas = MAX - est.clientes.length, nomes = new Set(est.clientes.map(c => c.nome.toLowerCase()));
@@ -456,7 +566,7 @@ textarea.msg{min-height:210px}
     restaurar: () => arquivo('.json,application/json', (t) => {
       let s; try { s = JSON.parse(t); } catch (e) { return avisar('Este arquivo não é um backup válido.'); }
       const ids = MF.ATIVIDADES.map(a => a.id);
-      const ok = s && Array.isArray(s.clientes) && s.clientes.every(c => c && typeof c.nome === 'string' && /^\w+$/.test(c.id) && Array.isArray(c.atividades) && c.atividades.every(a => ids.includes(a)) && c.receitas && typeof c.receitas === 'object' && (!c.abertura || /^\d{4}-\d{2}$/.test(c.abertura)));
+      const ok = s && Array.isArray(s.clientes) && s.clientes.every(c => c && typeof c.nome === 'string' && /^\w+$/.test(c.id) && Array.isArray(c.atividades) && c.atividades.every(a => ids.includes(a)) && c.receitas && typeof c.receitas === 'object' && (!c.abertura || /^\d{4}-\d{2}$/.test(c.abertura)) && [c.das, c.dasn].every(x => x == null || typeof x === 'object'));
       if (!ok) return avisar('Este arquivo não é um backup válido do Mês Fechado.');
       if (s.clientes.length > MAX) return avisar('Este backup tem mais clientes do que cabem aqui. ' + CHEIO);
       if (est.clientes.length && !confirm(`Substituir os ${est.clientes.length} clientes atuais pelos ${s.clientes.length} do backup?`)) return;
@@ -470,12 +580,13 @@ textarea.msg{min-height:210px}
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.aba) { aba = b.dataset.aba; render(); $('#aba-' + aba).focus(); }
     else if ('x' in b.dataset) fechar();
-    else if (SIT.estado === 'consulta' && ['novo', 'editar', 'csv', 'cobrar', 'lancar', 'avisarcli'].includes(b.dataset.a)) avisar('A licença venceu. Você ainda pode consultar, imprimir, baixar planilhas e fazer backup. Para lançar meses novos, renove.');
+    else if (SIT.estado === 'consulta' && ['novo', 'editar', 'csv', 'cobrar', 'sequencia', 'lancar', 'avisarcli'].includes(b.dataset.a)) avisar('A licença venceu. Você ainda pode consultar, imprimir, baixar planilhas e fazer backup. Para lançar meses novos, renove.');
     else if (b.dataset.a) ACOES[b.dataset.a](b.dataset.id ? cli(b.dataset.id) : undefined);
   });
   document.addEventListener('change', (e) => { if (e.target.id === 'comp' && /^\d{4}-\d{2}$/.test(e.target.value)) { comp = e.target.value; render(); } if (e.target.id === 'ano') { ano = +e.target.value; render(); } });
   $('#lic').textContent = LIC.demo ? 'Versão de demonstração' : 'Licenciado para ' + LIC.escritorio + (LIC.validade ? ', até ' + dataBR(LIC.validade) : '');
-  const faixa = { vencendo: `Sua licença vale até ${dataBR(LIC.validade)}. Para renovar, fale com a gente pelo WhatsApp da compra.`, tolerancia: `Sua licença venceu em ${dataBR(LIC.validade)}. O painel segue completo por 15 dias depois dessa data.`, consulta: `Licença vencida em ${dataBR(LIC.validade)}: modo consulta. Seus dados continuam aqui e podem ser vistos, impressos e baixados.` }[SIT.estado];
+  const faixa = { vencendo: LIC.teste ? `Teste grátis até ${dataBR(LIC.validade)}, com todos os recursos. Para continuar depois, fale com a gente pelo WhatsApp.` : `Sua licença vale até ${dataBR(LIC.validade)}. Para renovar, fale com a gente pelo WhatsApp da compra.`, tolerancia: `Sua licença venceu em ${dataBR(LIC.validade)}. O painel segue completo por 15 dias depois dessa data.`, consulta: `Licença vencida em ${dataBR(LIC.validade)}: modo consulta. Seus dados continuam aqui e podem ser vistos, impressos e baixados.` }[SIT.estado];
+  if (LIC.teste && !SIT.dias && SIT.estado !== 'consulta') avisar('Último dia do teste.');
   if (faixa) $('#demo').textContent = faixa; $('#demo').hidden = !LIC.demo && !faixa;
   render();
 })();

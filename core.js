@@ -51,16 +51,32 @@
     const nome = String(cliente.contato || cliente.nome || '').trim().split(/\s+/)[0];
     return `Oi, ${nome}! Aqui é do escritório ${escritorio}.\n\n` +
       `Para fechar ${nomeMes(comp)}, me responda com o total de cada linha:\n\n` +
-      campos(cliente).map(c => `${c.letra}) ${c.texto}: R$ `).join('\n') +
+      campos(cliente).map(c => `${c.letra}) ${c.texto}: R$ `).join('\n') + (dasPedido(cliente, comp) ? `\n\nE o DAS de ${nomeMes(dasPedido(cliente, comp))}, com vencimento em ${br(vencimentoDAS(dasPedido(cliente, comp)))}? Responda DAS PAGO ou DAS ABERTO.` : '') +
       `\n\nExemplo: ${campos(cliente).slice(0, 2).map((c, i) => c.letra + ' ' + ['1.500', '800'][i]).join(', ')}.\n` +
       'Se não vendeu nada no mês, responda ZERO.';
   }
 
   /** Interpreta a resposta do cliente. Nunca adivinha em silêncio: devolve avisos para conferência. */
   function lerResposta(cliente, texto) {
+    if (!String(texto || '').trim()) return { ok: false, valores: {}, avisos: ['Cole a resposta do cliente.'] };
+    const d = lerDAS(texto);
+    if (!d.resto) return { ok: false, valores: {}, das: d.das, avisos: d.avisos.concat('Só encontrei a resposta sobre o DAS. Falta o faturamento.') };
+    const r = lerValores(cliente, d.resto); r.avisos = d.avisos.concat(r.avisos); if (d.das) r.das = d.das; return r;
+  }
+
+  /** Separa o que o cliente disse sobre o DAS do restante da resposta. */
+  function lerDAS(texto) {
+    const meio = '(?:\\s+de\\s+[a-zç]+(?:\\s+de\\s+\\d{4})?)?\\s*[:=-]?\\s*(?:(?:j[áa]|ainda|foi|est[áa]|t[áa]|ficou|em)\\s+)*';
+    const nao = new RegExp('(?:ainda\\s+)?n[ãa]o\\s+paguei\\s+(?:o\\s+)?das(?![a-zà-ú])|(?<![a-zà-ú])das' + meio + '(?:aberto|atrasad[oa]|atraso|pendente|n[ãa]o(?:\\s+(?:foi\\s+)?(?:pago|paguei))?)(?![a-zà-ú])', 'gi');
+    const sim = new RegExp('(?:j[áa]\\s+)?paguei\\s+(?:o\\s+)?das(?![a-zà-ú])|(?<![a-zà-ú])das' + meio + '(?:pago|paga|paguei|quitado|ok|sim|dia)(?![a-zà-ú])', 'gi');
+    let t = String(texto).split('\n').filter(l => !/DAS PAGO ou DAS ABERTO/i.test(l)).join('\n'), n = 0, s = 0;
+    t = t.replace(nao, () => { n++; return ' '; }).replace(sim, () => { s++; return ' '; }).replace(/^[\s,;.]+|[\s,;.]+$/g, '').replace(/^e\s+o$|\s+e(?:\s+o)?$/i, '');
+    return { resto: t.trim(), das: n && s ? undefined : n ? 'aberto' : s ? 'pago' : undefined, avisos: n && s ? ['A resposta sobre o DAS ficou contraditória. Confira com o cliente.'] : [] };
+  }
+
+  function lerValores(cliente, texto) {
     const cs = campos(cliente), valores = {}, avisos = [];
     const t = String(texto || '').trim();
-    if (!t) return { ok: false, valores, avisos: ['Cole a resposta do cliente.'] };
     if (/-\s*\d/.test(t.replace(/([A-F])\s*-\s*/gi, '$1 '))) avisos.push('Há um valor com sinal de menos. Confira com o cliente.');
     if (!/\d/.test(t)) {
       if (/\bzero\b|\bnada\b|n[ãa]o\s+(vendi|tive|houve|teve|faturei)|sem\s+(movimento|vendas?|faturamento)/i.test(t)) {
@@ -172,11 +188,59 @@
     return { clientes, erros };
   }
 
+  const br = (iso) => iso.split('-').reverse().join('/');
+  const somaMeses = (comp, n) => { const [a, m] = comp.split('-').map(Number), t = a * 12 + m - 1 + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
+  const curto = (comp) => MESES[+comp.slice(5) - 1].slice(0, 3) + '/' + comp.slice(0, 4);
+
+  /** Dia sem expediente bancário: fim de semana, feriado nacional, Carnaval, Sexta-feira Santa e Corpus Christi. */
+  function semBanco(d) {
+    const s = d.getUTCDay(), a = d.getUTCFullYear(), md = d.toISOString().slice(5, 10);
+    if (s === 0 || s === 6 || ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].includes(md)) return true;
+    const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+    const l = i - (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7, mes = 3 + Math.floor((l + 40) / 44), pascoa = Date.UTC(a, mes - 1, l + 28 - 31 * Math.floor(mes / 4));
+    return [-48, -47, -2, 60].includes(Math.round((d - pascoa) / 864e5));
+  }
+  /** O DAS vence dia 20 do mês seguinte; sem expediente bancário, no próximo dia útil (manual do PGMEI, Receita Federal). */
+  function vencimentoDAS(comp) {
+    const d = new Date(somaMeses(comp, 1) + '-20T00:00:00Z'); while (semBanco(d)) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10);
+  }
+  /** Ao fechar um mês, o DAS que acabou de vencer é o do mês anterior. null se o MEI ainda não existia. */
+  const dasPedido = (cliente, comp) => { const p = somaMeses(comp, -1); return !cliente.abertura || cliente.abertura <= p ? p : null; };
+
+  /** Perdão da LC 238/2026, art. 5º, § 4º: seis meses de DAS em dia. O Ministério do Empreendedorismo indica as competências de jan a jun/2027.
+      As que venceram logo depois da publicação da lei (out a dez/2026) ficam como atenção, porque o texto da lei permite essa leitura. */
+  const janelaPerdao = (comp) => comp >= '2027-01' && comp <= '2027-06' ? 'exigida' : comp >= '2026-10' && comp <= '2026-12' ? 'atencao' : null;
+
+  /** O que precisa de atenção neste cliente, do mais grave (3) ao mais leve (1). */
+  function pendencias(c, hoje) {
+    const out = [], ano = +hoje.slice(0, 4), atual = hoje.slice(0, 7), das = c.das || {}, add = (grau, texto) => out.push({ grau, texto });
+    const lista = (cs) => cs.map(curto).join(', ');
+    const abertos = Object.keys(das).filter(k => das[k] === 'aberto' && vencimentoDAS(k) < hoje).sort();
+    if (c.perdao && abertos.some(k => janelaPerdao(k) === 'exigida')) add(3, 'Risco de perder o perdão da dívida (LC 238/2026)');
+    else if (c.perdao && abertos.some(k => janelaPerdao(k))) add(2, 'Tem dívida perdoada e DAS vencido depois da lei: regularize');
+    if (abertos.length) add(3, 'DAS em aberto: ' + lista(abertos));
+    let ult = somaMeses(atual, -1); while (vencimentoDAS(ult) >= hoje) ult = somaMeses(ult, -1);
+    if (!das[ult] && (!c.abertura || c.abertura <= ult)) add(1, 'DAS de ' + curto(ult) + ' sem informação');
+    if (hoje >= '2026-12-01' && hoje <= '2027-01-29') { const t = transicao2027(resumoAno(c, 2026).total, c.abertura); if (!c.limiteProprio && t.faixa === 'pedido') add(3, 'Novo pedido do Simei até 29/01/2027'); if (!c.limiteProprio && t.faixa === 'nao') add(3, 'Não pode optar pelo Simei em janeiro de 2027'); }
+    const r = resumoAno(c, ano);
+    if (r.informados && (r.nivel === 'acima' || r.nivel === 'acima20')) add(3, `Passou do limite de ${ano}`);
+    else if (r.informados && r.nivel === 'perto') add(2, `Usou ${Math.floor(r.uso * 100)}% do limite de ${ano}`);
+    else if (r.informados && r.nivel === 'ritmo') add(2, `Neste ritmo, passa do limite de ${ano}`);
+    const ant = ano - 1, faltaDe = (a, ate) => resumoAno(c, a).faltando.filter(k => k < ate);
+    let falta = faltaDe(ano, atual);
+    if (ant >= 2026 && mesesAtivos(c.abertura, ant) && !(c.dasn || {})[ant]) {
+      falta = faltaDe(ant, atual).concat(falta);
+      if (hoje > ano + '-05-31') add(3, `DASN de ${ant} atrasada`); else add(hoje >= ano + '-04-01' ? 2 : 1, `DASN de ${ant} a entregar até 31/05`);
+    }
+    if (falta.length) add(1, falta.length > 3 ? `Faltam ${falta.length} meses de faturamento` : 'Falta o faturamento de ' + lista(falta));
+    return out.sort((a, b) => b.grau - a.grau);
+  }
+
   /** Situação da licença numa data ISO. Sem validade = licença permanente. Vencida: 15 dias de tolerância e depois só consulta. */
   function licenca(lic, hoje) {
     if (!lic.validade) return { estado: 'permanente', dias: null };
     const d = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5, dias = d(lic.validade) - d(hoje);
-    return { estado: dias > 30 ? 'ativa' : dias >= 0 ? 'vencendo' : dias >= -15 ? 'tolerancia' : 'consulta', dias };
+    return { estado: dias > 30 ? 'ativa' : dias >= 0 ? 'vencendo' : dias >= -15 && !lic.teste ? 'tolerancia' : 'consulta', dias };
   }
 
   /** Aviso sobre o limite do ano, para o contador enviar ao cliente. null se não há mês lançado ou limite. */
@@ -197,6 +261,6 @@
     return /^55\d{10,11}$/.test(d) ? d : null;
   }
 
-  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone, licenca, avisoLimite };
+  const api = { LIMITES, ATIVIDADES, MESES, fmt, nomeMes, ultimoDia, lerValor, campos, mensagem, lerResposta, somaMes, semNota, mesesAtivos, limite, resumoAno, transicao2027, lerCSV, telefone, licenca, avisoLimite, br, somaMeses, curto, vencimentoDAS, dasPedido, janelaPerdao, lerDAS, pendencias };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MF = api;
 })(typeof window !== 'undefined' ? window : globalThis);

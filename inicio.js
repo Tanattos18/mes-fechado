@@ -105,7 +105,7 @@
   function conta() {
     const q = +$('q').value, m = +$('mi').value, car = q > 30, preco = car ? 297 : 197, h = Math.round(q * m * 12 / 60);
     $('qv').textContent = q; $('miv').textContent = m;
-    $('ct').innerHTML = `Hoje são cerca de <b>${h} ${h === 1 ? 'hora' : 'horas'} por ano</b> nesse controle. O plano ${car ? 'Carteira' : 'Essencial'} sai por <b>${brl(preco / 12 / q)} por MEI ao mês</b>.`;
+    $('ct').innerHTML = `${h < 1 ? 'Hoje é menos de <b>1 hora por ano</b>' : h === 1 ? 'Hoje é cerca de <b>1 hora por ano</b>' : `Hoje são cerca de <b>${h.toLocaleString('pt-BR')} horas por ano</b>`} nesse controle. O plano ${car ? 'Carteira' : 'Essencial'} custa <b>R$ ${preco} por ano, valor fixo</b>${car ? ', com qualquer número de MEIs' : ' até 30 MEIs'}.${q > 1 ? ` Para o escritório, isso dá ${brl(preco / 12 / q)} por mês por cliente.` : ''}`;
     $('p-ess').classList.toggle('sel', !car); $('p-car').classList.toggle('sel', car);
   }
   $('q').oninput = $('mi').oninput = conta; conta();

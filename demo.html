@@ -20,7 +20,9 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--azul
 .marca svg{width:34px;height:34px;flex:none}
 .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;white-space:nowrap;background:#e9ecf4;color:var(--suave)}
 .tag.ok{background:var(--ok2);color:var(--ok)}.tag.al{background:var(--alerta2);color:var(--alerta)}.tag.ru{background:var(--carimbo2);color:var(--carimbo)}.tag.az{background:var(--azul2);color:var(--azul)}
-header.top{background:var(--tinta);color:#fff;padding:12px 20px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
+.barra h1,dialog h2,.vazio h2,.total b,.carimbo{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif;font-stretch:75%;letter-spacing:0}
+.carimbo{color:var(--carimbo);border:3px solid;border-radius:5px;text-transform:uppercase;font-weight:700;font-size:20px;line-height:1.1;padding:3px 10px;transform:rotate(-5deg);margin-left:auto;animation:bate .28s ease-out}@keyframes bate{from{opacity:0;transform:rotate(-5deg) scale(2)}}@media(prefers-reduced-motion:reduce){.carimbo{animation:none}}
+header.top{background:#2134b4;color:#fff;padding:12px 20px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
 header.top .lic{margin-left:auto;font-size:14px;color:#c6cdea}
 .demo{background:var(--alerta2);color:#6a4500;padding:9px 20px;font-size:14px}
 .passos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 7px}.passos b{margin-right:6px;font-size:15px}.passos button{min-height:38px;padding:7px 13px;font-size:14px}
@@ -28,20 +30,20 @@ nav.abas{background:var(--folha);border-bottom:1px solid var(--linha);display:fl
 nav.abas button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:14px 13px 11px;color:var(--suave);white-space:nowrap}
 nav.abas button[aria-selected=true]{color:var(--azul);border-bottom-color:var(--azul)}
 main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
-.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}.barra h1{font-size:26px;margin-right:auto}
+.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}.barra h1{font-size:36px;line-height:1;margin-right:auto}
 .folha{background:var(--folha);border:1px solid var(--linha);border-radius:12px;padding:18px;margin-bottom:16px}
 .folha h2{font-size:18px;margin-bottom:8px}
 .rolar{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th{text-align:left;font-size:13px;color:var(--suave);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--linha);white-space:nowrap}
 td{padding:11px 12px;border-bottom:1px solid #eaedf5;vertical-align:middle}tr:last-child td{border-bottom:0}
 td.d,th.d{text-align:right}td .acoes{display:flex;gap:6px;justify-content:flex-end}td button{padding:7px 11px;min-height:36px;font-size:14px}
-.total{display:flex;flex-wrap:wrap;gap:6px 26px;margin-bottom:14px;font-size:15px}.total b{font-size:19px}
+.total{display:flex;flex-wrap:wrap;gap:6px 26px;margin-bottom:14px;font-size:15px}.total b{font-size:26px}.total{align-items:center}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .medidor{height:7px;background:#e6eaf4;border-radius:4px;min-width:110px;overflow:hidden;margin-top:5px}.medidor i{display:block;height:100%;background:var(--ok)}
 .medidor.al i{background:#d99a14}.medidor.ru i{background:var(--carimbo)}
 .vazio{text-align:center;padding:44px 16px}.vazio h2{font-size:21px;margin-bottom:8px}.vazio p{max-width:52ch;margin:0 auto 18px;color:var(--suave)}.vazio div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));color:var(--tinta);box-shadow:0 20px 60px #161d3a55}dialog::backdrop{background:#161d3a88}
-dialog form{padding:22px}dialog h2{font-size:21px;margin-bottom:14px}
+dialog form{padding:22px}dialog h2{font-size:28px;margin-bottom:14px}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grade .todo{grid-column:1/-1}
 .marcar{display:flex;gap:9px;align-items:center;font-weight:400;font-size:16px;margin:7px 0}
 .pe{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.pe .esq{margin-right:auto}
@@ -392,7 +394,7 @@ td select{min-width:142px}
       const topo = `<div class="barra"><h1>Fechamento de ${MF.nomeMes(comp)}</h1><div><label for="comp">Mês</label><input type="month" id="comp" value="${comp}" min="2025-01" max="2028-12"></div>${est.clientes.length ? '<button class="pri" data-a="sequencia">Cobrar todos em sequência</button>' : ''}</div>`;
       if (!est.clientes.length) return topo + vazio();
       const nota27 = comp >= '2027-01' && sn ? `<div class="aviso">Há ${MF.fmt(sn)} em vendas sem nota neste mês. Se foram para pessoa física, o MEI pode emitir um documento consolidado até ${pad(MF.ultimoDia(comp))}/${comp.slice(5)}/${comp.slice(0, 4)}, ou usar a DASN-Simei como documento fiscal (art. 106-C da Res. CGSN 140/2018). Se houve venda para CNPJ, ela precisa de nota própria.</div>` : '';
-      return topo + `<div class="total"><span><b class="num">${rec.length} de ${L.length}</b> clientes responderam</span><span><b class="num">${MF.fmt(soma)}</b> informados</span></div>${nota27}
+      return topo + `<div class="total"><span><b class="num">${rec.length} de ${L.length}</b> clientes responderam</span><span><b class="num">${MF.fmt(soma)}</b> informados</span>${L.length && rec.length === L.length ? '<span class="carimbo">Mês fechado</span>' : ''}</div>${nota27}
       <div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Total do mês</th><th>DAS de ${MF.curto(MF.somaMeses(comp, -1))}</th><th></th></tr></thead><tbody>${L.map(c => {
         const r = c.receitas[comp], cb = (c.cobrancas || {})[comp];
         const st = r ? '<span class="tag ok">Recebido</span>' : cb ? `<span class="tag al">Cobrado em ${esc(cb.split('-').reverse().slice(0, 2).join('/'))}</span>` : '<span class="tag">Não cobrado</span>';

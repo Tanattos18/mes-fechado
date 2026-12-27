@@ -13,6 +13,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 :focus-visible{outline:3px solid #8f9df0;outline-offset:2px}
 label{font-weight:600;font-size:14px;display:block;margin-bottom:5px}
 input,select,textarea{font:16px/1.4 var(--f);color:var(--tinta);background:#fff;border:1px solid #b9c1d8;border-radius:var(--r);padding:9px 11px;width:100%;min-height:42px}
+textarea{resize:none;display:block}
 input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--azul);flex:none}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .dica{color:var(--suave);font-size:14px}
@@ -97,7 +98,7 @@ dialog form{padding:26px}dialog h2{font-size:32px;margin-bottom:16px}.grade{disp
 .marcar{display:flex;gap:9px;align-items:center;font-weight:400;font-size:16px;margin:12px 0 7px}
 .pe{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.pe .esq{margin-right:auto}
 .aviso{background:var(--alerta2);color:#6a4500;border-radius:var(--r);padding:10px 12px;font-size:14px;margin:12px 0}.aviso.bom{background:var(--ok2);color:var(--ok)}.aviso.ruim{background:var(--carimbo2);color:var(--carimbo)}
-.zap{background:#e3dbd0;border-radius:6px;padding:16px}.zap textarea{border:0;background:#e1f6d2;border-radius:10px 2px 10px 10px;padding:12px 14px;box-shadow:0 1px 1px #0002;display:block}textarea.msg{min-height:350px}
+.zap{background:#e3dbd0;border-radius:6px;padding:16px}.zap textarea{border:0;background:#e1f6d2;border-radius:10px 2px 10px 10px;padding:12px 14px;box-shadow:0 1px 1px #0002;display:block}dialog textarea{min-height:110px;max-height:56vh;overflow-y:auto}
 .lados{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px}.comanda{border-left:2px dashed var(--linha);padding-left:26px}.comanda .grade{align-items:end}.soma{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--tinta);margin-top:18px;padding-top:10px}.soma b{font-size:32px;line-height:1}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:6px;max-width:calc(100vw - 24px);z-index:99}
 .ajuda li{margin:7px 0}.ajuda ol,.ajuda ul{padding-left:22px;margin:8px 0 20px}#impressao{display:none}
@@ -568,7 +569,9 @@ dialog[open]{animation:abre .22s cubic-bezier(.2,1.1,.4,1)}dialog[open]::backdro
   function filtrar() { const b = busca.trim().toLowerCase(); $$('tr[data-nome]').forEach(t => { t.hidden = !!b && !t.dataset.nome.includes(b); }); }
   function render() { $('#tela').innerHTML = TELAS[aba](); menu(); filtrar(); recente = null; }
   function ir(id) { if (id !== 'ficha') volta = id; aba = id; busca = ''; tudo = false; render(); scrollTo(0, 0); const t = $('#tela'); t.classList.remove('troca'); void t.offsetWidth; t.classList.add('troca'); }
-  function abrir(html) { const d = $('#dlg'); d.innerHTML = html; d.className = $('.lados', d) ? 'largo' : ''; if (!d.open) d.showModal(); return d; }
+  function abrir(html) { const d = $('#dlg'); d.innerHTML = html; d.className = $('.lados', d) ? 'largo' : ''; if (!d.open) d.showModal(); $$('textarea', d).forEach(ajusta); return d; }
+  /** A caixa de texto acompanha o tamanho da mensagem; o CSS limita a altura e não deixa arrastar. */
+  function ajusta(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + 'px'; }
   const fechar = () => $('#dlg').close();
 
   function formCliente(c) {
@@ -654,7 +657,7 @@ dialog[open]{animation:abre .22s cubic-bezier(.2,1.1,.4,1)}dialog[open]::backdro
     const d = abrir(`<form><h2>${esc(c.nome)}, ${MF.nomeMes(cp)}</h2><div class="lados"><div><label for="l-txt">Cole a resposta do cliente</label><div class="zap"><textarea id="l-txt" rows="4" placeholder="A 1.500, B 800, DAS pago"></textarea></div><div class="pe" style="margin:8px 0 0;justify-content:flex-start"><button type="button" id="l-ler">Ler valores</button></div><div id="l-av" class="aviso" role="status" hidden></div></div><div class="comanda"><div class="grade">${cs.map(k => `<div><label for="l-${k.chave}">${k.letra}) ${k.texto}</label><input id="l-${k.chave}" inputmode="decimal" value="${br(r[k.chave])}"></div>`).join('')}${kd ? `<div class="todo"><label for="l-das">DAS de ${MF.nomeMes(kd)}</label><select id="l-das">${opDas((c.das || {})[kd])}</select></div>` : ''}</div><p class="soma">Total do mês <b class="num" id="l-tot"></b></p></div></div><div class="pe">${c.receitas[cp] ? '<button type="button" class="perigo esq" id="l-del">Apagar este mês</button>' : ''}<button type="button" data-x>Cancelar</button><button class="pri">Conferi, salvar</button></div></form>`);
     const av = (t, k) => { const o = $('#l-av'); o.textContent = t; o.className = 'aviso ' + (k || ''); o.hidden = !t; };
     const total = () => { $('#l-tot').textContent = MF.fmt(cs.reduce((s, k) => s + (MF.lerValor($('#l-' + k.chave).value) || 0), 0)); };
-    $('#l-ler').onclick = () => { const p = MF.lerResposta(c, $('#l-txt').value); cs.forEach(k => { if (p.valores[k.chave] !== undefined) $('#l-' + k.chave).value = br(p.valores[k.chave]); }); if (kd && p.das) $('#l-das').value = p.das; cs.forEach(k => { const i = $('#l-' + k.chave); i.classList.remove('lido'); void i.offsetWidth; if (p.valores[k.chave] !== undefined) i.classList.add('lido'); }); av(p.avisos.join(' ') || 'Li todos os valores. Confira antes de salvar.', p.ok ? (p.avisos.length ? '' : 'bom') : 'ruim'); total(); };
+    $('#l-ler').onclick = () => { ajusta($('#l-txt')); const p = MF.lerResposta(c, $('#l-txt').value); cs.forEach(k => { if (p.valores[k.chave] !== undefined) $('#l-' + k.chave).value = br(p.valores[k.chave]); }); if (kd && p.das) $('#l-das').value = p.das; cs.forEach(k => { const i = $('#l-' + k.chave); i.classList.remove('lido'); void i.offsetWidth; if (p.valores[k.chave] !== undefined) i.classList.add('lido'); }); av(p.avisos.join(' ') || 'Li todos os valores. Confira antes de salvar.', p.ok ? (p.avisos.length ? '' : 'bom') : 'ruim'); total(); };
     $('.grade', d).oninput = total; total(); $('#l-txt').addEventListener('paste', () => setTimeout(() => $('#l-ler').click()));
     if ($('#l-del')) $('#l-del').onclick = () => { if (confirm('Apagar os valores deste mês?')) { delete c.receitas[cp]; salvar(); fechar(); render(); } };
     $('form', d).onsubmit = (e) => {
@@ -720,7 +723,7 @@ dialog[open]{animation:abre .22s cubic-bezier(.2,1.1,.4,1)}dialog[open]::backdro
     else if (SIT.estado === 'consulta' && ['novo', 'editar', 'csv', 'cobrar', 'sequencia', 'lancar', 'avisarcli'].includes(b.dataset.a)) avisar('A licença venceu. Você ainda pode consultar, imprimir, baixar planilhas e fazer backup. Para lançar meses novos, renove.');
     else if (b.dataset.a) ACOES[b.dataset.a](b.dataset.id ? cli(b.dataset.id) : undefined, b);
   });
-  document.addEventListener('input', (e) => { if ('busca' in e.target.dataset) { busca = e.target.value; filtrar(); } });
+  document.addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA') ajusta(e.target); if ('busca' in e.target.dataset) { busca = e.target.value; filtrar(); } });
   /** Valor do gráfico ao passar o mouse ou focar. O texto entra como textContent. */
   const dg = $('#dica-g'), mostra = (el) => { if (!el) { dg.hidden = true; return; } const v = document.createElement('b'), t = document.createElement('span'); v.textContent = el.dataset.v; t.textContent = el.dataset.s; dg.replaceChildren(v, t); dg.hidden = false; const r = el.getBoundingClientRect(), i = $('i.f', el) || $('i', el), y = i ? i.getBoundingClientRect().top : r.bottom - 60, w = dg.offsetWidth; dg.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; dg.style.top = Math.max(8, y - dg.offsetHeight - 8) + 'px'; };
   document.addEventListener('pointerover', (e) => mostra(e.target.closest && e.target.closest('[data-v]')));

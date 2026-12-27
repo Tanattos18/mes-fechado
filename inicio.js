@@ -1,7 +1,10 @@
 (function () {
   const $ = (i) => document.getElementById(i), brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   // Quem pede menos movimento no sistema vê tudo pronto, mas pode ligar a animação pelo botão
-  let parado = matchMedia('(prefers-reduced-motion:reduce)').matches; document.documentElement.classList.toggle('calmo', parado);
+  const guarda = (v) => { try { if (v === undefined) return localStorage.getItem('mf-movimento'); localStorage.setItem('mf-movimento', v); } catch (e) { return null; } };
+  let parado = guarda() ? guarda() === 'nao' : matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function movimento(liga) { parado = !liga; document.documentElement.classList.toggle('calmo', parado); $('mov').textContent = parado ? 'Ligar animações' : 'Desligar animações'; }
+  movimento(!parado);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
   // Mesa de fichas: respostas fictícias lidas pelo motor do painel
@@ -18,14 +21,15 @@
   function fecharMesa() { clearTimeout(relogio); relogio = 0; while (fila.length) chega(fila.shift()); $('chega').classList.remove('on'); mesa.classList.add('fim-mesa'); placar(`${n - pend} fechados. ${pend} precisam de você.`); $('rever').textContent = parado ? 'Ver a animação' : 'Ver de novo'; }
   function rodar() {
     mesa.textContent = ''; mesa.classList.remove('fim-mesa'); n = pend = 0;
-    for (let i = 0; i < total; i++) { const f = el('div', 'fi'); f.style.setProperty('--g', ((i * 53) % 19 - 12) + 'deg'); f.append(el('b', '', nomes[i]), el('i', '', 'sem resposta')); mesa.append(f); }
+    for (let i = 0; i < total; i++) { const f = el('div', 'fi'); f.style.setProperty('--g', ((i * 53) % 19 - 12) + 'deg'); f.style.setProperty('--d', i * 20 + 'ms'); f.append(el('b', '', nomes[i]), el('i', '', 'sem resposta')); mesa.append(f); }
     fila = Array.from({ length: total }, (_, k) => k).sort((a, b) => (a * 17 + 5) % total - (b * 17 + 5) % total);
     if (parado) return fecharMesa();
     $('rever').textContent = 'Parar'; $('pl').setAttribute('aria-live', 'off'); placar('Janeiro: ' + total + ' clientes sem resposta');
     const passo = () => { if (!fila.length) { relogio = setTimeout(fecharMesa, 700); return; } const lento = n < 4; chega(fila.shift(), lento); if (n === 5) $('chega').classList.remove('on'); placar(`${n} de ${total} responderam`); relogio = setTimeout(passo, lento ? 1250 : 150); };
-    relogio = setTimeout(passo, 900);
+    relogio = setTimeout(passo, 1300);
   }
-  $('rever').onclick = () => { if (relogio) fecharMesa(); else { parado = false; document.documentElement.classList.remove('calmo'); rodar(); } };
+  $('rever').onclick = () => { if (relogio) fecharMesa(); else { if (parado) { guarda('sim'); movimento(true); } rodar(); } };
+  $('mov').onclick = () => { const liga = parado; guarda(liga ? 'sim' : 'nao'); movimento(liga); if (liga) { scrollTo(0, 0); rodar(); } else { if (relogio) fecharMesa(); $('rever').textContent = 'Ver a animação'; efeitos(); } };
   rodar();
 
   // Passo 1: a mensagem que o painel escreve
@@ -56,10 +60,26 @@
   seis.forEach(k => { const b = el('button', '', MF.MESES[+k.slice(5) - 1]); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.append(el('small')); b.onclick = () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); perdao(); }; $('seis').append(b); });
   function perdao() {
     const at = seis.filter((k, i) => { const b = $('seis').children[i], x = b.getAttribute('aria-pressed') === 'true'; b.lastChild.textContent = x ? 'atrasado' : 'pago até ' + dia(k); return x; }), s = $('selo'), t = at.length ? 'A dívida volta' : 'Perdoada';
-    $('prova').classList.toggle('volta', !!at.length); if (s.textContent !== t) { s.textContent = t; s.classList.remove('bate'); void s.offsetWidth; s.classList.add('bate'); }
+    $('prova').classList.toggle('volta', !!at.length); $('prova').classList.remove('treme'); if (at.length) { void $('prova').offsetWidth; $('prova').classList.add('treme'); } if (s.textContent !== t) { s.textContent = t; s.classList.remove('bate'); void s.offsetWidth; s.classList.add('bate'); }
     $('efeito').textContent = at.length ? `O DAS de ${MF.MESES[+at[0].slice(5) - 1]} vencia em ${dia(at[0])}. O atraso cancela o perdão, e o valor volta a ser cobrado, menos o que já foi pago.` : 'Seis DAS pagos em dia. O perdão se mantém.';
   }
   perdao();
+
+  // Efeitos ligados à rolagem e ao ponteiro
+  const revela = new IntersectionObserver((es) => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('viu'); revela.unobserve(e.target); }), { rootMargin: '0px 0px -18% 0px' });
+  document.querySelectorAll('.comparar table,.comeco,.planos,.quem img,.fim').forEach(e => revela.observe(e));
+  const folhas = [...document.querySelectorAll('.passo')], barra = document.querySelector('.lido'); let pedido = 0;
+  function efeitos() {
+    pedido = 0; barra.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
+    const empilha = !parado && getComputedStyle(folhas[0]).position === 'sticky', tops = empilha ? folhas.map(f => f.offsetTop) : [];
+    folhas.forEach((f, i) => { const p = empilha && i < folhas.length - 1 ? Math.min(1, Math.max(0, 1 - (tops[i + 1] - tops[i] - 12) / f.offsetHeight)) : 0; f.style.transform = p ? `scale(${1 - p * .045})` : ''; f.style.filter = p ? `brightness(${1 - p * .1})` : ''; });
+  }
+  addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(efeitos); }, { passive: true }); addEventListener('resize', efeitos); efeitos();
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const inclina = (area, alvo, g) => { area.onpointermove = (e) => { if (parado) return; const r = area.getBoundingClientRect(); alvo().style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * g + 'deg'); alvo().style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * g + 'deg'); }; area.onpointerleave = () => { alvo().style.removeProperty('--rx'); alvo().style.removeProperty('--ry'); }; };
+    inclina(document.querySelector('.hero'), () => mesa, 16);
+    document.querySelectorAll('.visor').forEach(v => inclina(v, () => v.querySelector('img'), 9));
+  }
 
   // Telas do painel
   const abas = [...document.querySelectorAll('.abas [role=tab]')];

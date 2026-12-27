@@ -52,6 +52,8 @@ textarea.msg{min-height:210px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:9px;max-width:calc(100vw - 24px);z-index:99}
 .ajuda h2{margin-top:6px}.ajuda li{margin:6px 0}.ajuda ol,.ajuda ul{padding-left:22px;margin:8px 0 18px}
 #impressao{display:none}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:abre .22s cubic-bezier(.2,1.1,.4,1)}dialog[open]::backdrop{animation:some .2s}#toast{animation:some .2s}#tela.troca{animation:entra .24s ease-out}.medidor i{animation:enche .7s ease-out;transform-origin:0 0}tr.novo td{animation:marca 1.6s ease-out}button{transition:transform .1s,background .15s,border-color .15s}button:active{transform:scale(.96)}tbody tr{transition:background .15s}}
+tbody tr:hover{background:#f7f8fd}@keyframes abre{from{opacity:0;transform:translateY(18px) scale(.98)}}@keyframes some{from{opacity:0}}@keyframes entra{from{opacity:0;transform:translateY(10px)}}@keyframes enche{from{transform:scaleX(0)}}@keyframes marca{from{background:#c9f0dc}}
 td select{min-width:142px}
 @media(max-width:640px){dialog form{padding:18px 14px}dialog td,dialog th{padding:9px 6px}.grade{grid-template-columns:1fr}main{padding:16px 12px 70px}.barra h1{width:100%}}
 @media print{body{background:#fff}body>*:not(#impressao){display:none!important}#impressao{display:block;color:#000;font-size:12pt}
@@ -536,7 +538,7 @@ td select{min-width:142px}
     $('form', d).onsubmit = (e) => {
       e.preventDefault(); const v = {};
       for (const k of cs) { const t = $('#l-' + k.chave).value.trim(), n = MF.lerValor(t); if (t === '' || n === null) { av(`Preencha a linha ${k.letra} com um valor. Use 0 se não houve venda.`, 'ruim'); $('#l-' + k.chave).focus(); return; } v[k.chave] = n; }
-      c.receitas[comp] = v; if (kd) grava(c.das = c.das || {}, kd, $('#l-das').value); if (salvar()) avisar('Mês salvo.'); fechar(); render();
+      c.receitas[comp] = v; if (kd) grava(c.das = c.das || {}, kd, $('#l-das').value); if (salvar()) avisar('Mês salvo.'); fechar(); render(); const bt = $(`[data-a="lancar"][data-id="${c.id}"]`); if (bt) bt.closest('tr').classList.add('novo');
     };
   }
 
@@ -588,7 +590,7 @@ td select{min-width:142px}
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.aba) { aba = b.dataset.aba; render(); $('#aba-' + aba).focus(); }
+    if (b.dataset.aba) { aba = b.dataset.aba; render(); $('#aba-' + aba).focus(); const t = $('#tela'); t.classList.remove('troca'); void t.offsetWidth; t.classList.add('troca'); }
     else if ('x' in b.dataset) fechar();
     else if (SIT.estado === 'consulta' && ['novo', 'editar', 'csv', 'cobrar', 'sequencia', 'lancar', 'avisarcli'].includes(b.dataset.a)) avisar('A licença venceu. Você ainda pode consultar, imprimir, baixar planilhas e fazer backup. Para lançar meses novos, renove.');
     else if (b.dataset.a) ACOES[b.dataset.a](b.dataset.id ? cli(b.dataset.id) : undefined);

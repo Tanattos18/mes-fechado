@@ -20,51 +20,109 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--azul
 .marca svg{width:34px;height:34px;flex:none}
 .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:5px;padding:2px 8px;white-space:nowrap;background:#e9ecf4;color:var(--suave)}
 .tag.ok{background:var(--ok2);color:var(--ok)}.tag.al{background:var(--alerta2);color:var(--alerta)}.tag.ru{background:var(--carimbo2);color:var(--carimbo)}.tag.az{background:var(--azul2);color:var(--azul)}
-.barra h1,dialog h2,.vazio h2,.total b,.carimbo{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif;font-stretch:75%;letter-spacing:0}
-.carimbo{color:var(--carimbo);border:3px solid;border-radius:5px;text-transform:uppercase;font-weight:700;font-size:20px;line-height:1.1;padding:3px 10px;transform:rotate(-5deg);margin-left:auto;animation:bate .28s ease-out}@keyframes bate{from{opacity:0;transform:rotate(-5deg) scale(2)}}@media(prefers-reduced-motion:reduce){.carimbo{animation:none}}
-header.top{background:#2134b4;color:#fff;padding:12px 20px;display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap}
-header.top .lic{margin-left:auto;font-size:14px;color:#c6cdea}
-.demo{background:var(--alerta2);color:#6a4500;padding:9px 20px;font-size:14px}
-.passos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 7px}.passos b{margin-right:6px;font-size:15px}.passos button{min-height:38px;padding:7px 13px;font-size:14px}
-nav.abas{background:var(--folha);border-bottom:1px solid var(--linha);display:flex;overflow-x:auto;padding:0 12px}
-nav.abas button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:14px 13px 11px;color:var(--suave);white-space:nowrap}
-nav.abas button[aria-selected=true]{color:var(--azul);border-bottom-color:var(--azul)}
-main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
-.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px}.barra h1{font-size:36px;line-height:1;margin-right:auto}
-.folha{background:var(--folha);border:1px solid var(--linha);border-radius:12px;padding:18px;margin-bottom:16px}
-.folha h2{font-size:18px;margin-bottom:8px}
-.rolar{overflow-x:auto}table{border-collapse:collapse;width:100%}
-th{text-align:left;font-size:13px;color:var(--suave);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--linha);white-space:nowrap}
-td{padding:11px 12px;border-bottom:1px solid #eaedf5;vertical-align:middle}tr:last-child td{border-bottom:0}
-td.d,th.d{text-align:right}td .acoes{display:flex;gap:6px;justify-content:flex-end}td button{padding:7px 11px;min-height:36px;font-size:14px}
-.total{display:flex;flex-wrap:wrap;gap:6px 26px;margin-bottom:14px;font-size:15px}.total b{font-size:26px}.total{align-items:center}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-.medidor{height:7px;background:#e6eaf4;border-radius:4px;min-width:110px;overflow:hidden;margin-top:5px}.medidor i{display:block;height:100%;background:var(--ok)}
-.medidor.al i{background:#d99a14}.medidor.ru i{background:var(--carimbo)}
-.vazio{text-align:center;padding:44px 16px}.vazio h2{font-size:21px;margin-bottom:8px}.vazio p{max-width:52ch;margin:0 auto 18px;color:var(--suave)}.vazio div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));color:var(--tinta);box-shadow:0 20px 60px #161d3a55}dialog::backdrop{background:#161d3a88}
-dialog form{padding:22px}dialog h2{font-size:28px;margin-bottom:14px}
-.grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grade .todo{grid-column:1/-1}
-.marcar{display:flex;gap:9px;align-items:center;font-weight:400;font-size:16px;margin:7px 0}
+/* tipos e carimbo */
+.barra h1,dialog h2,.vazio h2,.total b,.carimbo,.folha h2,.mesa h2,.gt h2,.grande b,.folhinha b,.ficha em,.qt,.trilha b,.soma b{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif;font-stretch:75%;letter-spacing:0}
+.carimbo{color:var(--carimbo);border:3px solid;border-radius:5px;text-transform:uppercase;font-weight:700;font-size:22px;line-height:1.1;padding:4px 12px;transform:rotate(-5deg);margin-left:auto}
+.lk{border:0;background:none;padding:0;min-height:0;color:var(--azul);font-weight:700;text-align:left}.lk:hover{text-decoration:underline}
+
+/* estrutura */
+body{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.lado{background:#161d3a;color:#fff;padding:20px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.lado .marca{padding:0 10px}.esc{color:#aab3d6;font-size:14px;padding:4px 10px 18px;overflow-wrap:anywhere}
+.lado nav{display:flex;flex-direction:column;gap:3px}
+.lado nav button{border:0;background:none;color:#cbd2ec;justify-content:flex-start;padding:11px 10px;font-weight:600;border-radius:6px;gap:11px;text-align:left}
+.lado nav svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lado nav button:hover{background:#232c52;color:#fff}.lado nav button[aria-current]{background:#fff;color:#161d3a}.lado nav button[aria-current] svg{stroke:#2134b4}
+.lado .qt{margin-left:auto;background:#c8321f;color:#fff;border-radius:4px;font-size:15px;line-height:1;padding:4px 7px}#aba-mes .qt{background:#ffd75e;color:#161d3a}
+.lado .lic{margin-top:auto;padding:18px 10px 0;font-size:13px;color:#aab3d6}
+main{max-width:1240px;padding:30px 34px 90px;margin:0 auto}
+.demo{background:#ffd75e;color:#161d3a;padding:11px 34px;font-size:14px}.passos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.passos>b{font-size:15px;margin-right:4px}
+.passos button,.passos .btn{min-height:38px;padding:7px 13px;font-size:14px;border-color:#161d3a}.passos .btn{margin-left:auto;background:#161d3a;color:#fff}.passos .lk{border:0;color:#161d3a;text-decoration:underline;padding:7px 6px}
+.passos .feito::before{content:"";width:6px;height:11px;border:solid #13704a;border-width:0 3px 3px 0;transform:rotate(42deg) translate(-2px,-2px)}.demo p{margin-top:5px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:22px}.tit{margin-right:auto;min-width:0;flex:1 1 340px}.barra h1{font-size:clamp(32px,4vw,48px);line-height:1.02;overflow-wrap:anywhere}.sobre{color:var(--suave);font-size:15px;margin-bottom:5px}
+.gr{font-size:17px;padding:14px 22px}.intro{max-width:78ch;color:var(--suave);margin-bottom:22px}
+.nav-mes{display:flex}.nav-mes button{width:44px;padding:0;font-size:22px;border-color:#b9c1d8}.nav-mes button:first-child{border-radius:8px 0 0 8px}.nav-mes button:last-child{border-radius:0 8px 8px 0}.nav-mes input{border-radius:0;border-inline:0;width:178px}
+.barra select{width:auto;min-width:104px}
+
+/* mesa de fichas */
+.mesa{background:#2134b4;color:#fff;border-radius:6px;padding:22px 24px 26px;margin-bottom:22px}.mesa-t{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-bottom:18px}.mesa-t h2{font-size:26px}.mesa-t p{color:#d5dbf7}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.ficha{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;position:relative;min-height:104px;padding:12px 13px;border:0;border-radius:3px;background:#fff;color:var(--tinta);text-align:left;box-shadow:0 2px 0 #0c187366;font-weight:400}
+.ficha b{font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}.ficha span{font-size:14px;color:var(--suave)}.ficha u{margin-top:auto;font-size:14px;font-weight:700;color:var(--azul)}
+.ficha:nth-child(3n+1){rotate:-.8deg}.ficha:nth-child(4n+2){rotate:.9deg}.ficha:nth-child(5n){rotate:-.4deg}
+.mesa .ficha:not(.feita){background:#fff6d6}.ficha.feita{padding-bottom:40px}.ficha em{position:absolute;right:10px;bottom:9px;rotate:-6deg;color:var(--carimbo);border:2.5px solid;border-radius:4px;font-style:normal;font-weight:700;font-size:15px;line-height:1.1;text-transform:uppercase;padding:2px 7px}
+.ficha.mais{background:none!important;color:#fff;border:2px dashed #8e9be6;box-shadow:none}.ficha.mais u{color:#fff}
+.inicio{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.inicio .papel{grid-column:span 3;grid-row:span 2;background:#fff;color:var(--tinta);border-radius:3px;padding:30px}.papel h2{font-size:34px;margin-bottom:8px}.papel p{max-width:48ch;color:var(--suave)}.bts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.ficha.oca{background:none!important;border:2px dashed #7f8de0;box-shadow:none}
+.trilha{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:t}.trilha li{border-top:3px solid var(--tinta);padding-top:12px;color:var(--suave)}.trilha b{display:block;font-size:22px;color:var(--tinta)}
+
+/* folhas */
+.folha{background:var(--folha);border:1px solid var(--linha);border-radius:6px;padding:20px 22px;margin-bottom:22px}.folha.cheia{padding:0}.folha h2{font-size:24px;margin-bottom:10px}
+.fh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-bottom:12px}.fh h2{margin:0}
+.duas{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:22px;align-items:start}.duas>div>.folha:last-child{margin-bottom:0}
+.lista,.prazos{list-style:none;padding:0;margin:0}.lista li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #eaedf5}.lista li>div>b{display:block;margin-bottom:5px}.lista button{font-size:14px;padding:7px 12px;min-height:38px;flex:none}.ver{margin-top:12px}
+.prazos li+li{border-top:1px solid #eaedf5}.prazos button{width:100%;border:0;border-radius:4px;background:none;justify-content:flex-start;text-align:left;font-weight:400;padding:11px 4px;gap:14px}.prazos button:hover{background:#f3f5fc}.prazos .em{margin-left:auto;white-space:nowrap;font-weight:700;font-size:14px}
+.folhinha{flex:none;width:50px;text-align:center;border:1px solid var(--linha);border-top:7px solid var(--azul);border-radius:4px;font-size:13px;line-height:1.1;padding:4px 0 6px;background:#fff}.folhinha b{display:block;font-size:24px;line-height:1.05}.folhinha.ja{border-top-color:var(--carimbo)}
+.resumo .total{margin-bottom:12px}.total{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:center}.total b{font-size:34px;line-height:1}
+.passada{display:flex;gap:2px;height:10px}.passada i{flex:1;background:#dfe4f5;border-radius:2px}.passada .f{background:var(--azul)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}.chip{min-height:40px;padding:8px 14px}.chip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}.busca{width:240px;margin-left:auto}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags .tag{white-space:normal}#fc-pend{margin:-8px 0 20px}.volta{margin-bottom:12px}.volta::before{content:"‹";font-size:20px;line-height:.8}
+
+/* tabelas */
+.rolar{overflow-x:auto}table{border-collapse:collapse;width:100%}th{text-align:left;font-size:13px;line-height:1.3;color:var(--suave);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--linha);white-space:nowrap;vertical-align:bottom}
+td{padding:13px 14px;border-bottom:1px solid #eaedf5}tr:last-child td{border-bottom:0}td.d,th.d{text-align:right}td .acoes{display:flex;gap:6px;justify-content:flex-end}td button:not(.lk){padding:7px 12px;min-height:38px;font-size:14px;white-space:nowrap}td .lk{font-size:16px;color:var(--tinta)}td select{min-width:150px}tbody tr:hover{background:#f7f8fd}
+
+/* reguas e graficos */
+.regua{position:relative}.lim .regua{min-width:250px;width:34%}.lim th.regua{height:42px}th.regua span,.regua.so>span{position:absolute;bottom:12px;translate:-50% 0;font-size:12px;color:var(--suave)}th.regua span:first-child,.regua.so>span{translate:none}
+.lim th.regua span{margin-left:0}.lim td.regua,.lim th.regua{padding-inline:0}.lim .regua .trilho{margin:0}
+.trilho{position:relative;height:16px;background:#e2e7f6;border-radius:0 4px 4px 0;cursor:default}.trilho i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;--c:#2b3fbf}.trilho .f{background:var(--c)}.trilho .p{background:color-mix(in srgb,var(--c) 38%,#fff)}
+.trilho.al i{--c:#c98a0c}.trilho.ru i{--c:#c8321f}.trilho::after{content:"";position:absolute;left:71.4286%;top:-7px;bottom:-7px;border-left:1.5px dashed var(--suave)}.lim .trilho::after{top:-14px;bottom:-14px}
+.regua.so{padding-bottom:26px;margin:14px 0 6px}.regua.so .trilho{height:22px}.regua.so>span{bottom:0;translate:-50% 0}.regua.so>span:first-of-type{translate:none}.cem{font-weight:700;color:var(--tinta)!important}.grande{font-size:18px;color:var(--suave)}.grande b{font-size:40px;line-height:1;color:var(--tinta)}
+.leg{display:inline-flex;gap:7px;align-items:center;font-size:14px;color:var(--suave)}.leg i{width:16px;height:12px;border-radius:2px;background:#2b3fbf}.leg .p{background:#aab2e5}.leg .parc,.parc .area i{background:repeating-linear-gradient(135deg,#2b3fbf 0 3px,#aab2e5 3px 7px)}
+.graf{position:relative;padding-left:66px}.riscos,.ref{position:absolute;left:66px;right:0;top:0;height:200px;pointer-events:none}.riscos span{position:absolute;left:-66px;right:0;border-bottom:1px solid #e6eaf4;font-size:12px;line-height:1;color:var(--suave);height:0}.riscos span{display:flex;align-items:center}.riscos span{border:0}.riscos span::after{content:"";position:absolute;left:66px;right:0;top:0;border-top:1px solid #e6eaf4}
+.cols{position:relative;display:flex}.col{flex:1;text-align:center;font-size:13px;color:var(--suave);border-radius:4px;min-width:0}.area{height:200px;display:flex;align-items:flex-end;justify-content:center}.area i{width:min(24px,62%);background:#2b3fbf;border-radius:4px 4px 0 0}.col>span{display:block;padding:7px 0 2px}.col:hover{background:#eef1fb}
+.ref>div{position:absolute;left:0;right:0;border-top:1.5px dashed var(--suave)}.ref b{position:absolute;right:0;bottom:4px;font-size:13px;color:var(--tinta);background:#ffffffe0;padding:0 5px;border-radius:3px}
+#dica-g{position:fixed;z-index:60;background:var(--tinta);color:#fff;border-radius:5px;padding:7px 11px;font-size:13px;line-height:1.35;pointer-events:none;max-width:280px}#dica-g b{display:block;font-size:15px}.tab{margin-top:14px}.tab td,.tab th{padding:7px 4px;white-space:normal;font-size:14px}.tab summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--azul)}
+
+.estreito .col{font-size:11px}.estreito .col>span{letter-spacing:-.02em}.gruda{position:sticky;top:20px}
+
+/* transicao */
+.grupo{margin-bottom:34px;--c:var(--suave)}.grupo.ok{--c:#13704a}.grupo.az{--c:#2b3fbf}.grupo.al{--c:#c98a0c}.grupo.ru{--c:#c8321f}.gt{display:flex;gap:18px;align-items:flex-start;border-top:4px solid var(--c);padding:14px 0 16px}.gt .qt{font-size:52px;line-height:.9;min-width:44px}.gt h2{font-size:26px}.gt p{max-width:78ch;color:var(--suave)}
+@media(min-width:1000px){.grupo{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:26px;border-top:4px solid var(--c);padding-top:16px}.grupo .gt{border:0;padding:0}}
+.grupo .fichas{align-content:start;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.grupo .ficha{border:1px solid var(--linha);box-shadow:0 2px 0 #d9deeb;rotate:none}.grupo .ficha .num{font-weight:700;color:var(--tinta)}.ficha small{font-size:13px;line-height:1.5;color:var(--suave)}.ficha .fal{color:var(--alerta);font-weight:600}
+
+/* janelas */
+.vazio{text-align:center;padding:44px 16px}
+dialog{border:0;border-radius:8px;padding:0;width:min(640px,calc(100vw - 24px));color:var(--tinta);box-shadow:0 24px 70px #161d3a66}dialog.largo{width:min(920px,calc(100vw - 24px))}dialog::backdrop{background:#161d3aa6}
+dialog form{padding:26px}dialog h2{font-size:32px;margin-bottom:16px}.grade{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grade .todo{grid-column:1/-1}
+.marcar{display:flex;gap:9px;align-items:center;font-weight:400;font-size:16px;margin:12px 0 7px}
 .pe{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.pe .esq{margin-right:auto}
 .aviso{background:var(--alerta2);color:#6a4500;border-radius:var(--r);padding:10px 12px;font-size:14px;margin:12px 0}.aviso.bom{background:var(--ok2);color:var(--ok)}.aviso.ruim{background:var(--carimbo2);color:var(--carimbo)}
-textarea.msg{min-height:210px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:9px;max-width:calc(100vw - 24px);z-index:99}
-.ajuda h2{margin-top:6px}.ajuda li{margin:6px 0}.ajuda ol,.ajuda ul{padding-left:22px;margin:8px 0 18px}
-#impressao{display:none}
-@media(prefers-reduced-motion:no-preference){dialog[open]{animation:abre .22s cubic-bezier(.2,1.1,.4,1)}dialog[open]::backdrop{animation:some .2s}#toast{animation:some .2s}#tela.troca{animation:entra .24s ease-out}.medidor i{animation:enche .7s ease-out;transform-origin:0 0}tr.novo td{animation:marca 1.6s ease-out}button{transition:transform .1s,background .15s,border-color .15s}button:active{transform:scale(.96)}tbody tr{transition:background .15s}}
-tbody tr:hover{background:#f7f8fd}@keyframes abre{from{opacity:0;transform:translateY(18px) scale(.98)}}@keyframes some{from{opacity:0}}@keyframes entra{from{opacity:0;transform:translateY(10px)}}@keyframes enche{from{transform:scaleX(0)}}@keyframes marca{from{background:#c9f0dc}}
-td select{min-width:142px}
-@media(max-width:640px){dialog form{padding:18px 14px}dialog td,dialog th{padding:9px 6px}.grade{grid-template-columns:1fr}main{padding:16px 12px 70px}.barra h1{width:100%}}
+.zap{background:#e3dbd0;border-radius:6px;padding:16px}.zap textarea{border:0;background:#e1f6d2;border-radius:10px 2px 10px 10px;padding:12px 14px;box-shadow:0 1px 1px #0002;display:block}textarea.msg{min-height:350px}
+.lados{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px}.comanda{border-left:2px dashed var(--linha);padding-left:26px}.comanda .grade{align-items:end}.soma{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--tinta);margin-top:18px;padding-top:10px}.soma b{font-size:32px;line-height:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:6px;max-width:calc(100vw - 24px);z-index:99}
+.ajuda li{margin:7px 0}.ajuda ol,.ajuda ul{padding-left:22px;margin:8px 0 20px}#impressao{display:none}
+
+@media(prefers-reduced-motion:no-preference){
+.troca .mesa .ficha,.troca .grupo .ficha{animation:pousa .4s calc(min(var(--n),16)*28ms) cubic-bezier(.2,1.2,.4,1) backwards}.troca .folha{animation:entra .3s ease-out backwards}.troca .area i{animation:sobe .5s calc(var(--n)*25ms) cubic-bezier(.2,.9,.3,1) backwards;transform-origin:0 100%}.troca .trilho i{animation:enche .6s ease-out;transform-origin:0 0}
+.ficha.recem em{animation:bate .34s .12s cubic-bezier(.3,1.5,.5,1) backwards}.ficha.recem{animation:treme .3s .3s}.carimbo{animation:batec .3s ease-out}.ficha{transition:translate .16s,rotate .16s,box-shadow .16s}button.ficha:hover{translate:0 -4px;rotate:0deg;box-shadow:0 9px 18px #0c187355}
+dialog[open]{animation:abre .22s cubic-bezier(.2,1.1,.4,1)}dialog[open]::backdrop{animation:some .2s}#toast{animation:some .2s}tr.novo td{animation:marca 1.8s ease-out}.comanda .lido{animation:marca 1.4s ease-out}button{transition:transform .1s,background .15s,border-color .15s}button:active{transform:scale(.97)}}
+@keyframes pousa{from{opacity:0;translate:0 -26px;rotate:5deg}}@keyframes entra{from{opacity:0;transform:translateY(10px)}}@keyframes sobe{from{transform:scaleY(0)}}@keyframes enche{from{transform:scaleX(0)}}@keyframes bate{from{opacity:0;scale:2.6}}@keyframes batec{from{opacity:0;transform:rotate(-5deg) scale(2)}}@keyframes treme{40%{translate:-2px 1px}70%{translate:2px 0}}@keyframes abre{from{opacity:0;transform:translateY(18px) scale(.98)}}@keyframes some{from{opacity:0}}@keyframes marca{from{background:#c9f0dc}}
+
+@media(max-width:1280px){main{padding-inline:22px}.demo{padding-inline:22px}td,th{padding-inline:9px}td button:not(.lk){white-space:normal;padding-inline:9px;line-height:1.15}.lim .regua{min-width:150px;width:24%}.lim th.regua span:last-child{display:none}td select{min-width:112px}}
+@media(max-width:1060px){.duas{grid-template-columns:minmax(0,1fr);gap:0}.gruda{position:static}}
+@media(max-width:1060px){body{display:block}.lado{position:static;height:auto;padding:12px 0 0;display:block}.lado .marca{padding:0 16px}.esc{padding:0 16px 8px 60px;margin-top:-8px;font-size:13px}.lado .lic{display:none}
+.lado nav{flex-direction:row;overflow-x:auto;gap:2px;padding:0 10px}.lado nav button{white-space:nowrap;border-radius:6px 6px 0 0;flex:none}main{padding:20px 14px 80px}.demo{padding:11px 14px}.passos .btn{margin-left:0}.trilha{grid-template-columns:1fr;gap:18px}.inicio{grid-template-columns:1fr 1fr}.inicio .papel{grid-column:1/-1;padding:22px}.inicio .oca:nth-child(n+4){display:none}
+.lados{grid-template-columns:1fr;gap:16px}.comanda{border-left:0;border-top:2px dashed var(--linha);padding:16px 0 0}
+.cartoes,.cartoes tbody{display:block}.cartoes thead{display:none}.cartoes tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px 14px;padding:14px;border-bottom:1px solid var(--linha)}.cartoes tr[hidden]{display:none}.cartoes td{display:block;padding:0;border:0;text-align:left;white-space:normal;min-width:0}.cartoes td.nome,.cartoes td.regua,.cartoes td:last-child,.cartoes td[colspan]{grid-column:1/-1}.cartoes td[data-r]::before{content:attr(data-r);display:block;font-size:12px;color:var(--suave)}.cartoes .acoes{justify-content:stretch}.cartoes .acoes button{flex:1}.cartoes select{min-width:0}.lim .regua{width:auto;min-width:0}.lim .trilho::after{top:-5px;bottom:-5px}}
+@media(max-width:560px){.fichas{grid-template-columns:1fr 1fr;gap:10px}.mesa{padding:18px 14px}.grade{grid-template-columns:1fr}dialog form{padding:18px 14px}.graf{padding-left:54px}.riscos,.ref{left:54px}.riscos span{left:-54px;font-size:11px}.riscos span::after{left:54px}.col{font-size:11px}.busca{width:100%;margin:0}.lista li{align-items:flex-start;flex-direction:column}.barra>button,.barra .nav-mes{flex:1}.nav-mes input{flex:1;width:auto;min-width:0}.passos{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:3px 14px}.passos>*{flex:none}.passos>b{display:none}.passos .btn{order:-1}.passos button,.passos .btn{padding:7px 10px}}
 @media print{body{background:#fff}body>*:not(#impressao){display:none!important}#impressao{display:block;color:#000;font-size:12pt}
 #impressao h1{font-size:15pt;text-align:center;margin-bottom:12pt}#impressao table{margin:8pt 0}#impressao td,#impressao th{border:1px solid #000;padding:5pt 7pt;color:#000;white-space:normal}#impressao .pagina{break-after:page}#impressao .pagina:last-child{break-after:auto}#impressao .ass{margin-top:44pt;border-top:1px solid #000;width:60%;padding-top:4pt}#impressao .md{color:#777;font-size:10pt;margin-top:20pt}}
 </style></head><body>
-<header class="top"><span class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="29" height="28" rx="4" fill="#2b3fbf"/><path d="M4 15h29" stroke="#fff" stroke-width="2"/><path d="M12 4v6M25 4v6" stroke="#161d3a" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-12 26 27)"><rect x="14" y="20" width="24" height="14" rx="3" fill="#fff" stroke="#c8321f" stroke-width="2.6"/><path d="M21 27l4 3.6 7-7" fill="none" stroke="#c8321f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Mês Fechado</span><span class="lic" id="lic"></span></header>
-<div class="demo" id="demo" hidden><div class="passos"><b>Experimente em três passos</b><button data-a="guia1">1. Ver a cobrança</button><button data-a="guia2">2. Ler uma resposta</button><button data-a="guia3">3. Ver as pendências</button><button data-a="recomecar">Recomeçar</button></div><p>Clientes fictícios, até 5, como se hoje fosse 15/01/2027. Não cadastre dados reais aqui.</p></div>
-<nav class="abas" role="tablist" aria-label="Seções" id="abas"></nav>
-<main id="tela"></main>
-<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="impressao"></div>
-<script>window.MF_LICENCA={"versao":"1.2.0","regras":"26/12/2026","id":"demo","escritorio":"Exemplo Contabilidade","demo":true};</script><script>/* Mês Fechado — motor de regras (sem DOM). Valores sempre em centavos inteiros. */
+<aside class="lado"><span class="marca"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="29" height="28" rx="4" fill="#2b3fbf"/><path d="M4 15h29" stroke="#fff" stroke-width="2"/><path d="M12 4v6M25 4v6" stroke="#161d3a" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-12 26 27)"><rect x="14" y="20" width="24" height="14" rx="3" fill="#fff" stroke="#c8321f" stroke-width="2.6"/><path d="M21 27l4 3.6 7-7" fill="none" stroke="#c8321f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>Mês Fechado</span><p class="esc" id="esc"></p><nav id="abas" aria-label="Seções"></nav><p class="lic" id="lic"></p></aside>
+<div class="corpo"><div class="demo" id="demo" hidden><div class="passos"><b>Experimente</b><button data-a="guia1">Cobrar um cliente</button><button data-a="guia2">Ler uma resposta</button><button data-a="guia3">Abrir uma ficha</button><button class="lk" data-a="recomecar">Recomeçar</button><a class="btn" href="./#planos">Testar com meus clientes</a></div><p>Clientes fictícios, como se hoje fosse 15/01/2027. Não cadastre dados reais aqui.</p></div>
+<main id="tela"></main></div>
+<div id="dica-g" hidden></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div><div id="impressao"></div>
+<script>window.MF_LICENCA={"versao":"1.3.0","regras":"26/12/2026","id":"demo","escritorio":"Exemplo Contabilidade","demo":true};</script><script>/* Mês Fechado — motor de regras (sem DOM). Valores sempre em centavos inteiros. */
 (function (root) {
   'use strict';
 
@@ -332,18 +390,20 @@ td select{min-width:142px}
 })(typeof window !== 'undefined' ? window : globalThis);
 </script><script>(function () {
   'use strict';
-  const LIC = window.MF_LICENCA, CHAVE = 'mesfechado:' + LIC.id, MAX = LIC.demo ? 5 : LIC.max || Infinity;
+  const LIC = window.MF_LICENCA, CHAVE = 'mesfechado:' + LIC.id, MAX = LIC.demo ? 12 : LIC.max || Infinity;
   const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const hoje = new Date(), pad = (n) => String(n).padStart(2, '0');
   const compAtual = hoje.getFullYear() + '-' + pad(hoje.getMonth() + 1);
-  const SIT = MF.licenca(LIC, compAtual + '-' + pad(hoje.getDate())), CHEIO = LIC.demo ? 'A demonstração aceita até 5 clientes.' : `Seu plano aceita até ${MAX} clientes MEI.`;
+  const SIT = MF.licenca(LIC, compAtual + '-' + pad(hoje.getDate())), CHEIO = LIC.demo ? 'A demonstração aceita até 12 clientes.' : `Seu plano aceita até ${MAX} clientes MEI.`;
   const HOJE = LIC.demo ? '2027-01-15' : compAtual + '-' + pad(hoje.getDate()), DAS = { pago: ['ok', 'Pago'], aberto: ['ru', 'Em aberto'] };
-  const ABAS = [['pend', 'Pendências'], ['mes', 'Fechamento do mês'], ['clientes', 'Clientes'], ['limite', 'Limite do ano'], ['dasn', 'DASN e relatórios'], ['t27', 'Transição 2027'], ['ajuda', 'Ajuda e backup']];
-  let est = carregar(), aba = (ABAS.find(a => '#' + a[0] === location.hash) || ABAS[0])[0], comp = LIC.demo ? '2026-12' : compAtual, ano = LIC.demo ? 2026 : hoje.getFullYear();
+  const ABAS = [['pend', 'Hoje'], ['mes', 'Fechamento'], ['clientes', 'Clientes'], ['limite', 'Limite do ano'], ['dasn', 'DASN e relatórios'], ['t27', 'Transição 2027'], ['ajuda', 'Ajuda e backup']];
+  const ANTES = MF.somaMeses(compAtual, hoje.getDate() < 25 ? -1 : 0); // até o dia 24, o mês em fechamento é o anterior
+  let atual = null, volta = 'pend', busca = '', filtro = 'todos', tudo = false, recente = null;
+  let est = carregar(), aba = (ABAS.find(a => '#' + a[0] === location.hash) || ABAS[0])[0], comp = LIC.demo ? '2026-12' : ANTES, ano = LIC.demo ? 2026 : hoje.getFullYear();
 
   function carregar() {
-    try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && Array.isArray(s.clientes)) return s; } catch (e) { console.error(e); }
+    try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && Array.isArray(s.clientes) && (!LIC.demo || s.v === 2)) return s; } catch (e) { console.error(e); }
     return LIC.demo ? exemplo() : { v: 1, clientes: [], backup: null };
   }
   function salvar() {
@@ -356,16 +416,23 @@ td select{min-width:142px}
       return { id, nome, contato, cnpj: '', whatsapp: '', atividades, abertura, receitas, cobrancas: {} };
     };
     const s = (a, b) => ({ servico_sem: a * 100, servico_com: b * 100 }), k = (a, b) => ({ comercio_sem: a * 100, comercio_com: b * 100 });
+    const a = (l, f) => l.map(v => v ? f(v) : null), m = (v) => ({ servico_sem: 90000, servico_com: 110000, industria_sem: (v - 3000) * 100, industria_com: 100000 });
     const L = [
-      c('d1', 'Exemplo Studio de Unhas', 'Carla', ['servico'], '2023-04', [4100, 3900, 4600, 4300, 5100, 4700, 4900, 5200, 5000, 5400, 5600, 5300].map(v => v ? s(v, 0) : null)),
-      c('d2', 'Exemplo Marcenaria', 'Paulo', ['servico', 'industria'], '2021-02', [7200, 6900, 7800, 7400, 7900, 8100, 7600, 7300, 8000, 7700, 7900, 0].map(v => v ? { servico_sem: 90000, servico_com: 110000, industria_sem: (v - 3000) * 100, industria_com: 100000 } : null)),
-      c('d3', 'Exemplo Moda Fitness', 'Renata', ['comercio'], '2022-08', [8200, 8600, 9100, 8800, 9400, 9000, 9300, 8900, 9600, 9200, 9500, 9400].map(v => v ? k(v - 1500, 1500) : null)),
-      c('d4', 'Exemplo Elétrica Residencial', 'Jorge', ['servico'], '2026-07', [5200, 5600, 6100, 6000, 6400, 0].map(v => v ? s(v - 2000, 2000) : null))
+      c('d1', 'Studio de Unhas', 'Carla', ['servico'], '2023-04', a([4100, 3900, 4600, 4300, 5100, 4700, 4900, 5200, 5000, 5400, 5600, 5300], v => s(v, 0))),
+      c('d2', 'Marcenaria', 'Paulo', ['servico', 'industria'], '2021-02', a([7200, 6900, 7800, 7400, 7900, 8100, 7600, 7300, 8000, 7700, 7900, 0], m)),
+      c('d3', 'Moda Fitness', 'Renata', ['comercio'], '2022-08', a([8200, 8600, 9100, 8800, 9400, 9000, 9300, 8900, 9600, 9200, 9500, 9400], v => k(v - 1500, 1500))),
+      c('d4', 'Elétrica Residencial', 'Jorge', ['servico'], '2026-07', a([5200, 5600, 6100, 6000, 6400, 0], v => s(v - 2000, 2000))),
+      c('d5', 'Confeitaria', 'Bia', ['industria'], '2020-05', a([8900, 8700, 11200, 12400, 10100, 9800, 9500, 9900, 10300, 11000, 10800, 13600], v => ({ industria_sem: (v - 4000) * 100, industria_com: 400000 }))),
+      c('d6', 'Barbearia', 'Wesley', ['servico'], '2022-01', a([3300, 3100, 3600, 3500, 3800, 3700, 3600, 3900, 3700, 4000, 3900, 4600], v => s(v, 0))),
+      c('d7', 'Conserto de Celular', 'Igor', ['comercio', 'servico'], '2023-09', a([4800, 5100, 5400, 5000, 5600, 5300, 5900, 5700, 6000, 6200, 0, 0], v => Object.assign(s(v - 2500, 500), k(1200, 800)))),
+      c('d8', 'Pet Shop', 'Lúcia', ['comercio', 'servico'], '2021-10', a([5900, 5700, 6200, 6100, 6400, 6300, 6600, 6200, 6500, 6700, 6400, 7100], v => Object.assign(s(2200, 300), k(v - 3500, 1000)))),
+      c('d9', 'Jardinagem', 'Otávio', ['servico'], '2026-03', a([1900, 2300, 2600, 2400, 2200, 2700, 2900, 3100, 3000, 2800], v => s(v - 800, 800))),
+      c('d10', 'Ateliê de Costura', 'Neide', ['servico'], '2019-06', a([2700, 2500, 2900, 3000, 3300, 3100, 2800, 3000, 3200, 3100, 3400, 3900], v => s(v, 0)))
     ];
-    L[1].cobrancas['2026-12'] = '2027-01-11';
+    L[1].cobrancas['2026-12'] = L[6].cobrancas['2026-12'] = '2027-01-11';
     L.forEach(x => { x.das = {}; x.dasn = {}; for (let m = 1; m < 12; m++) { const k = '2026-' + pad(m); if (x.abertura <= k) x.das[k] = 'pago'; } });
-    L[0].perdao = true; L[0].das['2026-11'] = 'aberto'; delete L[3].das['2026-11'];
-    return { v: 1, backup: null, clientes: L };
+    L[0].perdao = true; L[0].das['2026-11'] = 'aberto'; delete L[3].das['2026-11']; L[9].dasn[2026] = '2027-01-08'; L[5].dasn[2026] = '2027-01-12';
+    return { v: 2, backup: null, clientes: L };
   }
   function avisar(t) { const o = $('#toast'); o.textContent = t; o.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(() => { o.hidden = true; }, 4500); }
   const dataBR = (s) => String(s || '').split('-').reverse().join('/');
@@ -378,74 +445,130 @@ td select{min-width:142px}
   const selAno = () => `<div><label for="ano">Ano</label><select id="ano">${anos().map(a => `<option ${a === ano ? 'selected' : ''}>${a}</option>`).join('')}</select></div>`;
   const NIVEL = { ok: ['ok', 'Tranquilo'], ritmo: ['al', 'Neste ritmo, passa do teto'], perto: ['al', 'Perto do teto'], acima: ['ru', 'Acima do teto, até 20%'], acima20: ['ru', 'Mais de 20% acima'], sem: ['', 'Sem limite cadastrado'] };
 
+  const LINHA = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICONE = {
+    pend: LINHA('<path d="M4 5h16v14H4zM4 9.5h16M9.3 9.5V19M14.6 9.5V19"/>'), mes: LINHA('<path d="M5 6h14v14H5zM5 10h14M9 3.5V7M15 3.5V7M9 15l2.2 2.2L15.5 13"/>'),
+    clientes: LINHA('<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c0-3.6 2.6-5.8 6-5.8s6 2.2 6 5.8M15.5 5.4a3.5 3.5 0 0 1 0 6.2M17.6 14.8c2.1.8 3.4 2.6 3.4 5.2"/>'),
+    limite: LINHA('<path d="M3 9h18v7H3zM7 9v3M11 9v4.5M15 9v3M19 9v3"/>'), dasn: LINHA('<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/>'),
+    t27: LINHA('<path d="M4 12h6l4-6h6M10 12l4 6h6M17.5 3.5 20 6l-2.5 2.5M17.5 15.5 20 18l-2.5 2.5"/>'), ajuda: LINHA('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.2"/>')
+  };
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), so1 = (cp) => MF.MESES[+cp.slice(5) - 1], mil = (v) => 'R$ ' + (v / 100000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil';
+  const cab = (titulo, extra, sobre) => `<div class="barra"><div class="tit">${sobre ? `<p class="sobre">${sobre}</p>` : ''}<h1>${titulo}</h1></div>${extra || ''}</div>`;
+  const campoBusca = (rot) => est.clientes.length > 5 ? `<input type="search" class="busca" data-busca aria-label="${rot || 'Buscar cliente'}" placeholder="Buscar cliente" value="${esc(busca)}">` : '';
+  const linha = (c) => `<tr data-nome="${esc((c.nome + ' ' + (c.contato || '') + ' ' + (c.cnpj || '')).toLowerCase())}">`;
+  const nomeCli = (c, sub) => `<td class="nome"><button class="lk" data-a="ficha" data-id="${c.id}">${esc(c.nome)}</button>${sub ? `<br><span class="dica">${sub}</span>` : ''}</td>`;
+  const atvs = (c) => c.atividades.map(a => esc(MF.ATIVIDADES.find(x => x.id === a).nome.split(' (')[0])).join(', ');
+  const etiquetas = (p) => `<div class="tags">${p.map(x => `<span class="tag ${['', '', 'al', 'ru'][x.grau]}">${esc(x.texto)}</span>`).join('') || '<span class="tag ok">Em dia</span>'}</div>`;
+  const porUrgencia = () => est.clientes.map(c => [c, MF.pendencias(c, HOJE)]).sort((a, b) => (b[1][0] || { grau: 0 }).grau - (a[1][0] || { grau: 0 }).grau || b[1].length - a[1].length || a[0].nome.localeCompare(b[0].nome, 'pt-BR'));
+
+  /** Colunas de 12 meses, uma série só. ref: linha tracejada com nome e valor. Todo valor também existe em tabela na mesma tela. */
+  function colunas(itens, ref) {
+    const max = Math.max(...itens.map(i => i.v), ref ? ref.v : 0, 1), base = Math.pow(10, Math.floor(Math.log10(max / 2))), passo = [1, 2, 2.5, 5, 10].map(x => x * base).find(x => max / x <= 4), topo = Math.ceil(max / passo * 1.02) * passo;
+    const riscos = []; for (let v = 0; v <= topo + 1; v += passo) riscos.push(`<span style="bottom:${v / topo * 100}%">${v ? mil(v) : '0'}</span>`);
+    return `<div class="graf"><div class="riscos">${riscos.join('')}</div><div class="cols">${itens.map((i, n) => `<div class="col ${i.parc ? 'parc' : ''}" tabindex="0" role="img" aria-label="${esc(i.nome + ': ' + i.txt + (i.sub ? ', ' + i.sub : ''))}" data-v="${esc(i.txt)}" data-s="${esc(i.nome + (i.sub ? ', ' + i.sub : ''))}"><div class="area">${i.v ? `<i style="height:${i.v / topo * 100}%;--n:${n}"></i>` : ''}</div><span>${i.rot}</span></div>`).join('')}</div>${ref ? `<div class="ref"><div style="bottom:${ref.v / topo * 100}%"><b>${ref.txt}</b></div></div>` : ''}</div>`;
+  }
+
+  function prazos() {
+    const out = [], ha = +HOJE.slice(0, 4), at = HOJE.slice(0, 7); let k = MF.somaMeses(at, -2); while (MF.vencimentoDAS(k) < HOJE) k = MF.somaMeses(k, 1);
+    const n = (q, um, vs) => q === 1 ? '1 ' + um : q + ' ' + vs, falta = ativosEm(k).filter(c => (c.das || {})[k] !== 'pago').length;
+    out.push([MF.vencimentoDAS(k), `DAS de ${so1(k)}`, falta ? n(falta, 'cliente sem pagamento marcado', 'clientes sem pagamento marcado') : 'Todos marcados como pagos', 'mes']);
+    if (HOJE >= '2026-12-01' && HOJE <= '2027-01-29') { const q = est.clientes.filter(c => !c.limiteProprio && MF.transicao2027(MF.resumoAno(c, 2026).total, c.abertura).faixa === 'pedido').length; out.push(['2027-01-29', 'Novo pedido do Simei', q ? n(q, 'cliente precisa pedir', 'clientes precisam pedir') : 'Ninguém da carteira precisa, pelos meses lançados', 't27']); }
+    const ad = ha - 1 >= 2026 && HOJE <= ha + '-05-31' ? ha - 1 : ha; if (ad >= 2026) { const q = est.clientes.filter(c => MF.mesesAtivos(c.abertura, ad) && !(c.dasn || {})[ad]).length; out.push([(ad + 1) + '-05-31', `DASN de ${ad}`, q ? n(q, 'declaração a entregar', 'declarações a entregar') : 'Todas entregues', 'dasn']); }
+    const dia = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+    return out.sort((a, b) => a[0] < b[0] ? -1 : 1).map(p => { const d = dia(p[0]) - dia(HOJE); return `<li><button data-aba="${p[3]}"><span class="folhinha ${d <= 7 ? 'ja' : ''}"><b>${+p[0].slice(8)}</b>${MF.MESES[+p[0].slice(5, 7) - 1].slice(0, 3)}</span><span><b>${p[1]}</b><br><span class="dica">${p[2]}</span></span><span class="em">${d === 0 ? 'hoje' : d === 1 ? 'amanhã' : d + ' dias'}</span></button></li>`; }).join('');
+  }
+
   function vazio() {
-    return `<div class="folha vazio"><h2>Comece pelos seus clientes MEI</h2><p>Cadastre um a um ou importe uma planilha CSV com nome, WhatsApp, atividade e data de abertura.</p><div><button class="pri" data-a="novo">Cadastrar cliente</button><button data-a="csv">Importar planilha CSV</button><button data-a="modelo">Baixar modelo</button></div></div>`;
+    return `<div class="mesa inicio"><div class="papel"><h2>Comece pelos seus clientes MEI</h2><p>Importe uma planilha com nome, WhatsApp, atividade e data de abertura, ou cadastre um a um.</p><div class="bts"><button class="pri" data-a="csv">Importar planilha CSV</button><button data-a="novo">Cadastrar cliente</button><button data-a="modelo">Baixar modelo</button></div></div>${'<span class="ficha oca"></span>'.repeat(6)}</div>
+    <ol class="trilha"><li><b>Traga a carteira</b>A planilha entra de uma vez. O modelo mostra as colunas.</li><li><b>Cobre o mês</b>A mensagem sai pronta, com a pergunta certa para cada atividade.</li><li><b>Cole a resposta</b>O painel lê os valores, você confere e a ficha ganha o carimbo.</li></ol>`;
   }
 
   const TELAS = {
     pend() {
-      const topo = `<div class="barra"><h1>Quem precisa de atenção</h1></div>`;
-      if (!est.clientes.length) return topo + vazio();
-      const L = est.clientes.map(c => [c, MF.pendencias(c, HOJE)]).sort((a, b) => (b[1][0] || { grau: 0 }).grau - (a[1][0] || { grau: 0 }).grau || b[1].length - a[1].length || a[0].nome.localeCompare(b[0].nome, 'pt-BR'));
-      const urg = L.filter(x => x[1][0] && x[1][0].grau === 3).length, livres = L.filter(x => !x[1].length).length;
-      return topo + `<div class="total"><span><b class="num">${urg}</b> ${urg === 1 ? 'cliente com urgência' : 'clientes com urgência'}</span><span><b class="num">${livres}</b> sem pendência</span></div>
-      <div class="folha rolar"><table><thead><tr><th>Cliente</th><th>O que falta</th><th></th></tr></thead><tbody>${L.map(([c, p]) => `<tr><td><b>${esc(c.nome)}</b></td><td><div class="tags">${p.map(x => `<span class="tag ${['', '', 'al', 'ru'][x.grau]}">${esc(x.texto)}</span>`).join('') || '<span class="tag ok">Em dia</span>'}</div></td><td><div class="acoes"><button data-a="ficha" data-id="${c.id}">Abrir ficha</button></div></td></tr>`).join('')}</tbody></table></div>`;
+      const d = new Date(+HOJE.slice(0, 4), +HOJE.slice(5, 7) - 1, +HOJE.slice(8, 10)), data = cap(d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
+      if (!est.clientes.length) return cab('Sua mesa está vazia', '', data) + vazio();
+      const L = ativosEm(comp), falta = L.filter(c => !c.receitas[comp]), feitos = L.filter(c => c.receitas[comp]), P = porUrgencia(), urg = P.filter(x => x[1][0] && x[1][0].grau === 3), mes = so1(comp), todas = falta.concat(feitos), cabe = todas.length > 26 ? 24 : todas.length;
+      const tit = !L.length ? `Nenhum cliente aberto em ${mes}` : !falta.length ? `${cap(mes)} está fechado` : falta.length === 1 ? `Falta 1 resposta para fechar ${mes}` : `Faltam ${falta.length} respostas para fechar ${mes}`;
+      const ac = +comp.slice(0, 4), G = Array.from({ length: 12 }, (_, i) => { const k = ac + '-' + pad(i + 1), A = ativosEm(k), R = A.filter(c => c.receitas[k]), v = R.reduce((s, c) => s + MF.somaMes(c.receitas[k]), 0); return { v, rot: MF.MESES[i].slice(0, 3), nome: cap(MF.MESES[i]), txt: R.length ? MF.fmt(v) : 'Sem lançamento', sub: `${R.length} de ${A.length} responderam`, parc: R.length < A.length }; });
+      const lista = (tudo ? P : P.slice(0, 6));
+      return cab(tit, falta.length ? `<button class="pri gr" data-a="sequencia">${falta.length === 1 ? 'Cobrar quem falta' : `Cobrar os ${falta.length} que faltam`}</button>` : L.length ? '<span class="carimbo">Mês fechado</span>' : '', data) +
+      `<section class="mesa" aria-label="Fichas de ${mes}"><div class="mesa-t"><h2>${cap(MF.nomeMes(comp))}</h2><p>${feitos.length} de ${L.length} responderam, ${MF.fmt(feitos.reduce((s, c) => s + MF.somaMes(c.receitas[comp]), 0))} informados</p></div><div class="fichas">${todas.slice(0, cabe).map((c, i) => { const r = c.receitas[comp], cb = (c.cobrancas || {})[comp]; return `<button class="ficha ${r ? 'feita' : ''} ${c.id === recente ? 'recem' : ''}" style="--n:${i}" data-a="${r ? 'ficha' : 'lancar'}" data-id="${c.id}"><b>${esc(c.nome)}</b><span>${r ? MF.fmt(MF.somaMes(r)) : cb ? 'cobrado em ' + dataBR(cb).slice(0, 5) : 'não cobrado'}</span>${r ? '<em>Fechado</em>' : '<u>Lançar resposta</u>'}</button>`; }).join('')}${todas.length > cabe ? `<button class="ficha mais" data-aba="mes"><b>Mais ${todas.length - cabe}</b><u>Ver todos no fechamento</u></button>` : ''}</div></section>
+      <div class="duas"><section class="folha"><div class="fh"><h2>Resolva primeiro</h2><span class="dica">${urg.length ? (urg.length === 1 ? '1 cliente com urgência' : urg.length + ' clientes com urgência') : 'Nenhuma urgência'}</span></div><ul class="lista">${lista.map(([c, p]) => `<li class="g${(p[0] || { grau: 0 }).grau}"><div><b>${esc(c.nome)}</b>${etiquetas(p)}</div><button data-a="ficha" data-id="${c.id}">Abrir ficha</button></li>`).join('')}</ul>${P.length > 6 ? `<button class="lk ver" data-a="vertudo">${tudo ? 'Mostrar só os primeiros' : `Ver os ${P.length} clientes`}</button>` : ''}</section>
+      <div><section class="folha"><div class="fh"><h2>Próximos prazos</h2></div><ul class="prazos">${prazos()}</ul></section>
+      <section class="folha estreito"><div class="fh"><h2>Faturamento de ${ac}</h2>${G.some(g => g.v && g.parc) ? '<span class="leg"><i class="parc"></i>Falta resposta</span>' : ''}</div>${colunas(G)}<details class="tab"><summary>Ver em tabela</summary><div class="rolar"><table><thead><tr><th>Mês</th><th class="d">Informado</th><th>Respostas</th></tr></thead><tbody>${G.map(g => `<tr><td>${g.nome}</td><td class="d num">${g.txt}</td><td>${g.sub.replace(' responderam', '')}</td></tr>`).join('')}</tbody></table></div></details></section></div></div>`;
     },
     mes() {
-      const L = ativosEm(comp), rec = L.filter(c => c.receitas[comp]), soma = L.reduce((s, c) => s + MF.somaMes(c.receitas[comp]), 0), sn = L.reduce((s, c) => s + MF.semNota(c.receitas[comp]), 0);
-      const topo = `<div class="barra"><h1>Fechamento de ${MF.nomeMes(comp)}</h1><div><label for="comp">Mês</label><input type="month" id="comp" value="${comp}" min="2025-01" max="2028-12"></div>${est.clientes.length ? '<button class="pri" data-a="sequencia">Cobrar todos em sequência</button>' : ''}</div>`;
+      const L = ativosEm(comp), rec = L.filter(c => c.receitas[comp]), soma = L.reduce((s, c) => s + MF.somaMes(c.receitas[comp]), 0), sn = L.reduce((s, c) => s + MF.semNota(c.receitas[comp]), 0), nf = L.length - rec.length;
+      const topo = cab(cap(MF.nomeMes(comp)), `<div class="nav-mes"><button data-a="mesant" aria-label="Mês anterior">‹</button><input type="month" id="comp" aria-label="Mês" value="${comp}" min="2025-01" max="2028-12"><button data-a="mesprox" aria-label="Próximo mês">›</button></div>${nf ? '<button class="pri" data-a="sequencia">Cobrar todos em sequência</button>' : ''}`, 'Fechamento');
       if (!est.clientes.length) return topo + vazio();
       const nota27 = comp >= '2027-01' && sn ? `<div class="aviso">Há ${MF.fmt(sn)} em vendas sem nota neste mês. Se foram para pessoa física, o MEI pode emitir um documento consolidado até ${pad(MF.ultimoDia(comp))}/${comp.slice(5)}/${comp.slice(0, 4)}, ou usar a DASN-Simei como documento fiscal (art. 106-C da Res. CGSN 140/2018). Se houve venda para CNPJ, ela precisa de nota própria.</div>` : '';
-      return topo + `<div class="total"><span><b class="num">${rec.length} de ${L.length}</b> clientes responderam</span><span><b class="num">${MF.fmt(soma)}</b> informados</span>${L.length && rec.length === L.length ? '<span class="carimbo">Mês fechado</span>' : ''}</div>${nota27}
-      <div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Total do mês</th><th>DAS de ${MF.curto(MF.somaMeses(comp, -1))}</th><th></th></tr></thead><tbody>${L.map(c => {
+      const V = filtro === 'falta' ? L.filter(c => !c.receitas[comp]) : filtro === 'ok' ? rec : L, chip = (id, n, q) => `<button class="chip" data-a="filtro" data-f="${id}" aria-pressed="${filtro === id}">${n} <b>${q}</b></button>`;
+      return topo + `<div class="folha resumo"><div class="total"><span><b class="num">${rec.length} de ${L.length}</b> clientes responderam</span><span><b class="num">${MF.fmt(soma)}</b> informados</span>${L.length && !nf ? '<span class="carimbo">Mês fechado</span>' : ''}</div><div class="passada" aria-hidden="true">${L.length <= 60 ? L.map((c, i) => `<i class="${i < rec.length ? 'f' : ''}"></i>`).join('') : `<i class="f" style="flex:${rec.length}"></i><i style="flex:${nf}"></i>`}</div></div>${nota27}
+      <div class="filtros">${chip('todos', 'Todos', L.length)}${chip('falta', 'Falta responder', nf)}${chip('ok', 'Respondidos', rec.length)}${campoBusca()}</div>
+      <div class="folha rolar cheia"><table class="cartoes"><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Total do mês</th><th>DAS de ${MF.curto(MF.somaMeses(comp, -1))}</th><th></th></tr></thead><tbody>${V.map(c => {
         const r = c.receitas[comp], cb = (c.cobrancas || {})[comp];
-        const st = r ? '<span class="tag ok">Recebido</span>' : cb ? `<span class="tag al">Cobrado em ${esc(cb.split('-').reverse().slice(0, 2).join('/'))}</span>` : '<span class="tag">Não cobrado</span>';
-        return `<tr><td><b>${esc(c.nome)}</b></td><td>${st}</td><td class="d num">${r ? MF.fmt(MF.somaMes(r)) : 'Aguardando'}</td><td>${tagDas(c, MF.dasPedido(c, comp))}</td><td><div class="acoes"><button data-a="cobrar" data-id="${c.id}">${cb ? 'Cobrar de novo' : 'Cobrar'}</button><button class="${r ? '' : 'pri'}" data-a="lancar" data-id="${c.id}">${r ? 'Corrigir' : 'Lançar resposta'}</button></div></td></tr>`;
-      }).join('') || '<tr><td colspan="5">Nenhum cliente estava aberto neste mês.</td></tr>'}</tbody></table></div>`;
+        const st = r ? '<span class="tag ok">Recebido</span>' : cb ? `<span class="tag al">Cobrado em ${dataBR(cb).slice(0, 5)}</span>` : '<span class="tag">Não cobrado</span>';
+        return linha(c).replace('<tr', `<tr ${c.id === recente ? 'class="novo"' : ''}`) + `${nomeCli(c, atvs(c))}<td data-r="Situação">${st}</td><td class="d num" data-r="Total">${r ? MF.fmt(MF.somaMes(r)) : '<span class="dica">Aguardando</span>'}</td><td data-r="DAS">${tagDas(c, MF.dasPedido(c, comp))}</td><td><div class="acoes"><button data-a="cobrar" data-id="${c.id}">${cb ? 'Cobrar de novo' : 'Cobrar'}</button><button class="${r ? '' : 'pri'}" data-a="lancar" data-id="${c.id}">${r ? 'Corrigir' : 'Lançar resposta'}</button></div></td></tr>`;
+      }).join('') || `<tr><td colspan="5">${L.length ? 'Nenhum cliente neste filtro.' : 'Nenhum cliente estava aberto neste mês.'}</td></tr>`}</tbody></table></div>`;
     },
     clientes() {
-      if (!est.clientes.length) return `<div class="barra"><h1>Clientes</h1></div>` + vazio();
-      return `<div class="barra"><h1>Clientes</h1><button data-a="csv">Importar CSV</button><button class="pri" data-a="novo">Cadastrar cliente</button></div><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Atividade</th><th>Abertura</th><th>WhatsApp</th><th></th></tr></thead><tbody>${ordenados().map(c => `<tr><td><b>${esc(c.nome)}</b>${c.cnpj ? `<br><span class="dica num">${esc(c.cnpj)}</span>` : ''}</td><td>${c.atividades.map(a => esc(MF.ATIVIDADES.find(x => x.id === a).nome.split(' (')[0])).join(', ')}</td><td class="num">${c.abertura ? esc(c.abertura.split('-').reverse().join('/')) : 'Não informada'}</td><td class="num">${MF.telefone(c.whatsapp) ? esc(c.whatsapp) : '<span class="tag al">Sem número válido</span>'}</td><td><div class="acoes"><button data-a="ficha" data-id="${c.id}">Ficha</button><button data-a="editar" data-id="${c.id}">Editar</button></div></td></tr>`).join('')}</tbody></table></div>`;
+      if (!est.clientes.length) return cab('Clientes') + vazio();
+      return cab('Clientes', '<button data-a="csv">Importar CSV</button><button class="pri" data-a="novo">Cadastrar cliente</button>') + `<div class="filtros"><span class="dica">${est.clientes.length === 1 ? '1 cliente' : est.clientes.length + ' clientes'}${MAX < Infinity ? ` de ${MAX}` : ''}</span>${campoBusca()}</div><div class="folha rolar cheia"><table class="cartoes"><thead><tr><th>Cliente</th><th>Atividade</th><th>Abertura</th><th>WhatsApp</th><th></th></tr></thead><tbody>${ordenados().map(c => `${linha(c)}${nomeCli(c, [c.contato, c.cnpj].filter(Boolean).map(esc).join(', '))}<td data-r="Atividade">${atvs(c)}</td><td class="num" data-r="Abertura">${c.abertura ? esc(dataBR(c.abertura)) : 'Não informada'}</td><td class="num" data-r="WhatsApp">${MF.telefone(c.whatsapp) ? esc(c.whatsapp) : LIC.demo ? '<span class="dica">Cliente fictício</span>' : '<span class="tag al">Sem número válido</span>'}</td><td><div class="acoes"><button data-a="ficha" data-id="${c.id}">Ficha</button><button data-a="editar" data-id="${c.id}">Editar</button></div></td></tr>`).join('')}</tbody></table></div>`;
     },
     limite() {
-      const topo = `<div class="barra"><h1>Limite de ${ano}</h1>${selAno()}</div>`;
+      const topo = cab(`Limite de ${ano}`, selAno());
       if (!est.clientes.length) return topo + vazio();
-      const ord = ['acima20', 'acima', 'perto', 'ritmo', 'ok', 'sem'];
+      const ord = ['acima20', 'acima', 'perto', 'ritmo', 'ok', 'sem'], T = 140, pc = (x) => Math.min(x * 100, T) / T * 100;
       const L = est.clientes.filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => [c, MF.resumoAno(c, ano)]).sort((a, b) => ord.indexOf(a[1].nivel) - ord.indexOf(b[1].nivel) || (b[1].uso || 0) - (a[1].uso || 0));
-      return topo + `<p class="dica" style="margin-bottom:14px">A projeção repete a média dos meses informados até dezembro. É uma estimativa para conversar com o cliente.</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th>Situação</th><th class="d">Faturado</th><th class="d">Limite</th><th>Uso</th><th class="d">Projeção</th><th class="d">Meses</th><th></th></tr></thead><tbody>${L.map(([c, r]) => {
-        const n = NIVEL[r.nivel], p = r.uso === null ? 0 : Math.floor(r.uso * 100);
-        return `<tr><td><b>${esc(c.nome)}</b></td><td><span class="tag ${n[0]}">${n[1]}</span></td><td class="d num">${MF.fmt(r.total)}</td><td class="d num">${r.limite ? MF.fmt(r.limite) : 'Não definido'}</td><td class="num">${p}%<div class="medidor ${n[0]}"><i style="width:${Math.min(p, 100)}%"></i></div></td><td class="d num">${r.informados ? MF.fmt(r.projecao) : 'Sem dados'}</td><td class="d num">${r.informados}/${r.informados + r.faltando.length}</td><td><div class="acoes"><button data-a="avisarcli" data-id="${c.id}" ${r.informados && r.limite ? '' : 'disabled'}>Avisar cliente</button></div></td></tr>`;
-      }).join('') || '<tr><td colspan="8">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
+      return topo + `<div class="filtros"><span class="leg"><i class="f"></i>Faturado</span><span class="leg"><i class="p"></i>Projeção até dezembro, pela média dos meses informados</span>${campoBusca()}</div><div class="folha rolar cheia"><table class="cartoes lim"><thead><tr><th>Cliente</th><th class="regua"><span style="left:0">0%</span><span style="left:${pc(.5)}%">50%</span><span class="cem" style="left:${pc(1)}%">Limite</span><span style="left:${pc(1.2)}%">120%</span></th><th class="d">Uso</th><th class="d">Faturado</th><th class="d">Limite</th><th></th></tr></thead><tbody>${L.map(([c, r]) => {
+        const n = NIVEL[r.nivel], u = r.uso || 0, p = r.limite && r.faltando.length ? r.projecao / r.limite : 0;
+        return `${linha(c)}<td class="nome"><button class="lk" data-a="ficha" data-id="${c.id}">${esc(c.nome)}</button><br><span class="tag ${n[0]}">${n[1]}</span></td><td class="regua"><div class="trilho ${n[0]}" tabindex="0" role="img" aria-label="${Math.floor(u * 100)}% do limite" data-v="${Math.floor(u * 100)}% do limite" data-s="${r.informados ? 'Projeção: ' + MF.fmt(r.projecao) + '. ' + r.informados + ' de ' + (r.informados + r.faltando.length) + ' meses informados' : 'Nenhum mês informado'}">${p > u ? `<i class="p" style="width:${pc(p)}%"></i>` : ''}<i class="f" style="width:${pc(u)}%"></i></div></td><td class="d num" data-r="Uso">${r.uso === null ? '' : `<b>${Math.floor(u * 100)}%</b>`}</td><td class="d num" data-r="Faturado">${MF.fmt(r.total)}${p ? `<br><span class="dica">projeção ${MF.fmt(r.projecao)}</span>` : ''}</td><td class="d num" data-r="Limite">${r.limite ? MF.fmt(r.limite) : 'Não definido'}</td><td><div class="acoes"><button data-a="avisarcli" data-id="${c.id}" ${r.informados && r.limite ? '' : 'disabled'}>Avisar cliente</button></div></td></tr>`;
+      }).join('') || '<tr><td colspan="6">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div><p class="dica">A projeção é uma estimativa para conversar com o cliente. A régua vai até 140%.</p>`;
     },
     dasn() {
-      const topo = `<div class="barra"><h1>DASN e relatórios de ${ano}</h1>${selAno()}<button data-a="expdasn">Baixar planilha</button></div>`;
+      const topo = cab(`DASN e relatórios de ${ano}`, selAno() + '<button data-a="expdasn">Baixar planilha</button>');
       if (!est.clientes.length) return topo + vazio();
-      return topo + `<p class="dica" style="margin-bottom:14px">Totais nos dois campos que a DASN-Simei pede. ${ano <= 2026 ? 'O Relatório Mensal de Receitas Brutas (Anexo X) vale para receitas até 31/12/2026.' : 'A partir de 2027 o Anexo X deixa de ser exigido; o botão imprime um resumo mensal para o arquivo do cliente.'}</p><div class="folha rolar"><table><thead><tr><th>Cliente</th><th class="d">Comércio, indústria e transporte</th><th class="d">Serviços</th><th class="d">Total</th><th>Meses que faltam</th><th>Entrega</th><th></th></tr></thead><tbody>${ordenados().filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => {
-        const r = MF.resumoAno(c, ano), f = r.faltando.map(x => MF.MESES[+x.slice(5) - 1].slice(0, 3)).join(', ');
-        return `<tr><td><b>${esc(c.nome)}</b></td><td class="d num">${MF.fmt(r.dasn.icms)}</td><td class="d num">${MF.fmt(r.dasn.servicos)}</td><td class="d num">${MF.fmt(r.total)}</td><td>${f ? `<span class="dica">${f}</span>` : '<span class="tag ok">Completo</span>'}</td><td>${(c.dasn || {})[ano] ? `<span class="tag ok">${esc(dataBR(c.dasn[ano]))}</span>` : '<span class="tag">Não entregue</span>'}</td><td><div class="acoes"><button data-a="ficha" data-id="${c.id}">Ficha</button><button data-a="imprimir" data-id="${c.id}" ${r.informados ? '' : 'disabled'}>Imprimir relatórios</button></div></td></tr>`;
+      const L = ordenados().filter(c => MF.mesesAtivos(c.abertura, ano)).map(c => [c, MF.resumoAno(c, ano)]), pr = L.filter(x => !x[1].faltando.length).length, en = L.filter(x => (x[0].dasn || {})[ano]).length;
+      return topo + `<div class="folha resumo"><div class="total"><span><b class="num">${pr} de ${L.length}</b> com o ano completo</span><span><b class="num">${en}</b> ${en === 1 ? 'declaração entregue' : 'declarações entregues'}</span></div><p class="dica">Totais nos dois campos que a DASN-Simei pede. ${ano <= 2026 ? 'O Relatório Mensal de Receitas Brutas (Anexo X) vale para receitas até 31/12/2026.' : 'A partir de 2027 o Anexo X deixa de ser exigido; o botão imprime um resumo mensal para o arquivo do cliente.'}</p></div><div class="filtros">${campoBusca()}</div><div class="folha rolar cheia"><table class="cartoes"><thead><tr><th>Cliente</th><th class="d">Comércio, indústria<br>e transporte</th><th class="d">Serviços</th><th class="d">Total</th><th>Meses que faltam</th><th>Entrega</th><th></th></tr></thead><tbody>${L.map(([c, r]) => {
+        const f = r.faltando.map(x => so1(x).slice(0, 3)).join(', ');
+        return `${linha(c)}${nomeCli(c)}<td class="d num" data-r="Comércio, indústria e transporte">${MF.fmt(r.dasn.icms)}</td><td class="d num" data-r="Serviços">${MF.fmt(r.dasn.servicos)}</td><td class="d num" data-r="Total"><b>${MF.fmt(r.total)}</b></td><td data-r="Faltam">${f ? `<span class="tag al">${f}</span>` : '<span class="tag ok">Completo</span>'}</td><td data-r="Entrega">${(c.dasn || {})[ano] ? `<span class="tag ok">${esc(dataBR(c.dasn[ano]))}</span>` : '<span class="tag">Não entregue</span>'}</td><td><div class="acoes"><button data-a="imprimir" data-id="${c.id}" ${r.informados ? '' : 'disabled'}>Imprimir relatórios</button></div></td></tr>`;
       }).join('') || '<tr><td colspan="7">Nenhum cliente aberto neste ano.</td></tr>'}</tbody></table></div>`;
     },
     t27() {
-      const topo = `<div class="barra"><h1>Quem continua MEI em 2027</h1></div>`;
+      const topo = cab('Quem continua MEI em 2027');
       if (!est.clientes.length) return topo + vazio();
       const cor = { dentro: 'ok', auto: 'az', pedido: 'al', nao: 'ru', fora: '' }, ord = ['pedido', 'nao', 'auto', 'dentro', 'fora'];
-      const L = est.clientes.map(c => { const r = MF.resumoAno(c, 2026); return [c, r, MF.transicao2027(r.total, c.abertura)]; }).sort((a, b) => ord.indexOf(a[2].faixa) - ord.indexOf(b[2].faixa));
-      return topo + `<p class="dica" style="margin-bottom:14px;max-width:75ch">Classificação pela receita de 2026 lançada aqui, conforme o art. 144-G da Res. CGSN 140/2018 (incluído pela Res. CGSN 198/2026). Confira as demais condições do Simei antes de orientar o cliente.</p>${L.map(([c, r, t]) => `<div class="folha"><div class="barra" style="margin-bottom:6px;align-items:center"><h2 style="margin:0 auto 0 0">${esc(c.nome)}</h2><span class="tag ${cor[t.faixa]}">${t.titulo}</span></div><p>${t.texto}</p><p class="dica num" style="margin-top:6px">${t.faixa === 'fora' ? '' : `Receita de 2026: ${MF.fmt(r.total)}. Limite: ${MF.fmt(t.limite2026)}. Com 20%: ${MF.fmt(t.mais20)}. Novo teto: ${MF.fmt(t.teto)}.${r.faltando.length ? ` ${r.faltando.length === 1 ? 'Falta 1 mês' : 'Faltam ' + r.faltando.length + ' meses'}; o resultado pode mudar.` : ''}`}</p></div>`).join('')}`;
+      const L = est.clientes.map(c => { const r = MF.resumoAno(c, 2026); return [c, r, MF.transicao2027(r.total, c.abertura)]; });
+      return topo + `<p class="intro">Classificação pela receita de 2026 lançada aqui, conforme o art. 144-G da Res. CGSN 140/2018 (incluído pela Res. CGSN 198/2026). Confira as demais condições do Simei antes de orientar o cliente.</p>${ord.map(fx => { const G = L.filter(x => x[2].faixa === fx).sort((a, b) => b[1].total - a[1].total); if (!G.length) return ''; const t = G[0][2]; return `<section class="grupo ${cor[fx]}"><div class="gt"><b class="qt">${G.length}</b><div><h2>${t.titulo}</h2><p>${t.texto}</p></div></div><div class="fichas">${G.map(([c, r, x], i) => `<button class="ficha" style="--n:${i}" data-a="ficha" data-id="${c.id}"><b>${esc(c.nome)}</b>${fx === 'fora' ? '' : `<span class="num">${MF.fmt(r.total)} em 2026</span><small>Limite ${MF.fmt(x.limite2026)}<br>Com 20% ${MF.fmt(x.mais20)}<br>Novo teto ${MF.fmt(x.teto)}</small>${r.faltando.length ? `<small class="fal">${r.faltando.length === 1 ? 'Falta 1 mês' : 'Faltam ' + r.faltando.length + ' meses'}: pode mudar</small>` : ''}`}</button>`).join('')}</div></section>`; }).join('')}`;
     },
     ajuda() {
-      return `<div class="barra"><h1>Ajuda e backup</h1></div><div class="folha"><h2>Backup</h2><p>Os dados ficam só neste navegador, neste computador. Limpar o histórico do navegador pode apagá-los. Baixe um backup depois de cada fechamento.</p><p class="dica" style="margin-top:6px">Último backup: ${est.backup ? new Date(est.backup).toLocaleString('pt-BR') : 'nenhum ainda'}.</p><div class="pe" style="justify-content:flex-start"><button class="pri" data-a="backup">Baixar backup</button><button data-a="restaurar">Restaurar backup</button><button class="perigo" data-a="apagar">Apagar todos os dados</button></div></div>
-      <div class="folha ajuda"><h2>Rotina do mês</h2><ol><li>Comece por <b>Pendências</b>: os clientes com urgência aparecem primeiro.</li><li>Em <b>Fechamento do mês</b>, clique em <b>Cobrar</b>. A mensagem já sai com as perguntas certas para a atividade do cliente. Quem envia é você, pelo seu WhatsApp.</li><li>Quando o cliente responder, clique em <b>Lançar resposta</b>, cole o texto e confira os valores antes de salvar.</li><li>Em <b>Limite do ano</b>, veja quem está perto do teto.</li><li>Em <b>DASN e relatórios</b>, use os totais prontos na declaração anual (prazo da DASN de 2026: 31/05/2027).</li></ol>
-      <h2>O que o painel não faz</h2><ul><li>Não envia mensagens sozinho, não emite nota, não gera DAS e não transmite declaração.</li><li>Não consulta a Receita: a situação do DAS é a que o cliente informou ou a que você marcou na ficha. A guia sai no <a href="https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/Identificacao" target="_blank" rel="noopener">PGMEI</a>.</li><li>Não valida se o valor informado pelo cliente está certo.</li><li>Não cobre automaticamente o MEI Caminhoneiro: cadastre o limite próprio na ficha do cliente.</li></ul>
-      <h2>Perdão de dívidas do MEI</h2><p style="margin-bottom:18px">Marque na ficha quem teve dívida perdoada pela LC 238/2026. O perdão é cancelado se o MEI não pagar em dia o DAS por seis meses (art. 5º, § 4º). O <a href="https://www.gov.br/memp/pt-br/prospera-mei/perdao-de-divida" target="_blank" rel="noopener">Ministério do Empreendedorismo</a> indica os DAS de janeiro a junho de 2027, que vencem de fevereiro a julho. O painel também pede atenção aos DAS de outubro a dezembro de 2026, que venceram logo depois da lei.</p><h2>LGPD</h2><p>Nenhum dado dos seus clientes é enviado para nós ou para a internet. O escritório é o controlador desses dados. Proteja o computador com senha e guarde os backups em local seguro.</p>
-      <h2 style="margin-top:18px">Regras usadas</h2><p>Versão ${esc(LIC.versao)}, conferida em ${esc(LIC.regras)}: LC 238/2026, Res. CGSN 140/2018 com as alterações das Res. 190, 195, 196 e 198/2026.</p></div>`;
+      return `${cab('Ajuda e backup')}<div class="duas"><section class="folha ajuda"><h2>Rotina do mês</h2><ol><li>Comece por <b>Hoje</b>: as fichas mostram quem falta responder, e as urgências vêm logo abaixo.</li><li>Clique em <b>Cobrar</b>. A mensagem já sai com as perguntas certas para a atividade do cliente. Quem envia é você, pelo seu WhatsApp.</li><li>Quando o cliente responder, clique em <b>Lançar resposta</b>, cole o texto e confira os valores antes de salvar.</li><li>Em <b>Limite do ano</b>, veja quem está perto do teto.</li><li>Em <b>DASN e relatórios</b>, use os totais prontos na declaração anual (prazo da DASN de 2026: 31/05/2027).</li></ol>
+      <h2>O que o painel não faz</h2><ul><li>Não envia mensagens sozinho, não emite nota, não gera DAS e não transmite declaração.</li><li>Não consulta a Receita: a situação do DAS é a que o cliente informou ou a que você marcou na ficha. A guia sai no <a href="https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/Identificacao" target="_blank" rel="noopener">PGMEI</a>.</li><li>Não valida se o valor informado pelo cliente está certo.</li><li>Não cobre automaticamente o MEI Caminhoneiro: cadastre o limite próprio na ficha do cliente.</li></ul></section>
+      <div><section class="folha"><h2>Backup</h2><p>Os dados ficam só neste navegador, neste computador. Limpar o histórico do navegador pode apagá-los. Baixe um backup depois de cada fechamento.</p><p class="dica" style="margin-top:6px">Último backup: ${est.backup ? new Date(est.backup).toLocaleString('pt-BR') : 'nenhum ainda'}.</p><div class="pe" style="justify-content:flex-start"><button class="pri" data-a="backup">Baixar backup</button><button data-a="restaurar">Restaurar backup</button><button class="perigo" data-a="apagar">Apagar todos os dados</button></div></section>
+      <section class="folha ajuda"><h2>Perdão de dívidas do MEI</h2><p style="margin-bottom:18px">Marque na ficha quem teve dívida perdoada pela LC 238/2026. O perdão é cancelado se o MEI não pagar em dia o DAS por seis meses (art. 5º, § 4º). O <a href="https://www.gov.br/memp/pt-br/prospera-mei/perdao-de-divida" target="_blank" rel="noopener">Ministério do Empreendedorismo</a> indica os DAS de janeiro a junho de 2027, que vencem de fevereiro a julho. O painel também pede atenção aos DAS de outubro a dezembro de 2026, que venceram logo depois da lei.</p><h2>LGPD</h2><p>Nenhum dado dos seus clientes é enviado para nós ou para a internet. O escritório é o controlador desses dados. Proteja o computador com senha e guarde os backups em local seguro.</p>
+      <h2 style="margin-top:18px">Regras usadas</h2><p>Versão ${esc(LIC.versao)}, conferida em ${esc(LIC.regras)}: LC 238/2026, Res. CGSN 140/2018 com as alterações das Res. 190, 195, 196 e 198/2026.</p></section></div></div>`;
+    },
+    ficha() {
+      const c = cli(atual); if (!c) { aba = 'clientes'; return TELAS.clientes(); }
+      const so = SIT.estado === 'consulta' ? 'disabled' : '', meses = Array.from({ length: 12 }, (_, i) => ano + '-' + pad(i + 1)).filter(k => !c.abertura || k >= c.abertura), r = MF.resumoAno(c, ano), das = c.das || {}, n = NIVEL[r.nivel], u = r.uso || 0, T = 140, pc = (x) => Math.min(x * 100, T) / T * 100, p = r.limite && r.faltando.length ? r.projecao / r.limite : 0, media = r.limite && meses.length ? Math.round(r.limite / meses.length) : 0;
+      return `<button class="lk volta" data-aba="${volta}">Voltar para ${(ABAS.find(a => a[0] === volta) || ABAS[0])[1]}</button>` + cab(esc(c.nome), `${selAno()}<button data-a="editar" data-id="${c.id}">Editar cadastro</button><button id="fc-ext" data-a="extrato" data-id="${c.id}" ${r.informados ? '' : 'disabled'}>Imprimir extrato</button>`, [c.contato && esc(c.contato), atvs(c), c.abertura && 'aberto em ' + esc(dataBR(c.abertura)), esc(c.cnpj)].filter(Boolean).join(', ')) +
+      `<div id="fc-pend">${etiquetas(MF.pendencias(c, HOJE))}</div>
+      ${meses.length ? `<section class="folha"><div class="fh"><h2>Limite de ${ano}</h2><span class="tag ${n[0]}">${n[1]}</span></div><p class="grande"><b>${MF.fmt(r.total)}</b>${r.limite ? ` de ${MF.fmt(r.limite)}` : ''}</p>${r.limite ? `<div class="regua so"><div class="trilho ${n[0]}" tabindex="0" role="img" aria-label="${Math.floor(u * 100)}% do limite" data-v="${Math.floor(u * 100)}% do limite" data-s="${r.informados} de ${meses.length} meses informados">${p > u ? `<i class="p" style="width:${pc(p)}%"></i>` : ''}<i class="f" style="width:${pc(u)}%"></i></div><span style="left:0">0%</span><span class="cem" style="left:${pc(1)}%">Limite</span><span style="left:${pc(1.2)}%">120%</span></div><p class="dica">${r.total > r.limite ? `Passou ${MF.fmt(r.total - r.limite)} do limite.` : `Ainda cabem ${MF.fmt(r.limite - r.total)}.`}${p ? ` Pela média, o ano fecha perto de ${MF.fmt(r.projecao)}.` : ''}</p>` : ''}</section>
+      <section class="folha"><div class="fh"><h2>Faturamento mês a mês</h2></div>${colunas(Array.from({ length: 12 }, (_, i) => { const k = ano + '-' + pad(i + 1), q = c.receitas[k], fora = !meses.includes(k); return { v: q && !fora ? MF.somaMes(q) : 0, rot: MF.MESES[i].slice(0, 3), nome: cap(MF.MESES[i]), txt: fora ? 'Ainda não aberto' : q ? MF.fmt(MF.somaMes(q)) : 'Falta a resposta' }; }), media ? { v: media, txt: `Média que cabe no limite: ${MF.fmt(media)}` } : null)}</section>
+      <div class="duas"><section class="folha rolar cheia"><table class="cartoes"><thead><tr><th>Mês</th><th class="d">Faturamento</th><th>DAS</th><th>Vencimento</th><th></th></tr></thead><tbody>${meses.map(k => `<tr><td class="nome"><b>${cap(so1(k))}</b></td><td class="d num" data-r="Faturamento">${c.receitas[k] ? MF.fmt(MF.somaMes(c.receitas[k])) : '<span class="tag al">Falta</span>'}</td><td data-r="DAS"><select data-das="${k}" aria-label="DAS de ${MF.nomeMes(k)}" ${so}>${opDas(das[k])}</select></td><td class="num" data-r="Vencimento">${dataBR(MF.vencimentoDAS(k))}</td><td><div class="acoes"><button data-a="lancar" data-id="${c.id}" data-mes="${k}" aria-label="${c.receitas[k] ? 'Corrigir' : 'Lançar'} ${so1(k)}">${c.receitas[k] ? 'Corrigir' : 'Lançar'}</button></div></td></tr>`).join('')}</tbody></table></section>
+      <section class="folha gruda"><h2>Declaração e perdão</h2><label for="fc-dasn">DASN de ${ano} entregue em</label><input type="date" id="fc-dasn" min="${ano}-01-01" max="2030-12-31" value="${esc((c.dasn || {})[ano])}" ${so}><label class="marcar"><input type="checkbox" id="fc-per" ${c.perdao ? 'checked' : ''} ${so}>Teve dívida perdoada pela LC 238/2026</label><p class="dica">${so ? 'A licença venceu: a ficha está só para consulta.' : 'O que você marca aqui é salvo na hora.'}</p></section></div>` : '<section class="folha"><p>O MEI ainda não estava aberto neste ano.</p></section>'}`;
     }
   };
 
-  function render() {
-    $('#abas').innerHTML = ABAS.map(([id, n]) => `<button role="tab" id="aba-${id}" aria-controls="tela" aria-selected="${id === aba}" data-aba="${id}">${n}</button>`).join('');
-    $('#tela').innerHTML = TELAS[aba]();
+  function menu() {
+    const urg = est.clientes.filter(c => (MF.pendencias(c, HOJE)[0] || {}).grau === 3).length, falta = ativosEm(comp).filter(c => !c.receitas[comp]).length, q = { pend: [urg, 'com urgência'], mes: [falta, 'sem resposta'] };
+    $('#abas').innerHTML = ABAS.map(([id, n]) => `<button id="aba-${id}" ${id === (aba === 'ficha' ? volta : aba) ? 'aria-current="page"' : ''} data-aba="${id}">${ICONE[id]}<span>${n}</span>${q[id] && q[id][0] ? `<b class="qt" aria-label="${q[id][0]} ${q[id][1]}">${q[id][0]}</b>` : ''}</button>`).join('');
+    const nav = $('#abas'), at = $('[aria-current]', nav); if (at) nav.scrollLeft = at.offsetLeft - nav.offsetLeft - 40;
   }
-  function abrir(html) { const d = $('#dlg'); d.innerHTML = html; if (!d.open) d.showModal(); return d; }
+  function filtrar() { const b = busca.trim().toLowerCase(); $$('tr[data-nome]').forEach(t => { t.hidden = !!b && !t.dataset.nome.includes(b); }); }
+  function render() { $('#tela').innerHTML = TELAS[aba](); menu(); filtrar(); recente = null; }
+  function ir(id) { if (id !== 'ficha') volta = id; aba = id; busca = ''; tudo = false; render(); scrollTo(0, 0); const t = $('#tela'); t.classList.remove('troca'); void t.offsetWidth; t.classList.add('troca'); }
+  function abrir(html) { const d = $('#dlg'); d.innerHTML = html; d.className = $('.lados', d) ? 'largo' : ''; if (!d.open) d.showModal(); return d; }
   const fechar = () => $('#dlg').close();
 
   function formCliente(c) {
@@ -472,24 +595,22 @@ td select{min-width:142px}
       if (perde.length) return erro('Já existem valores lançados em ' + perde.map(a => MF.ATIVIDADES.find(x => x.id === a).nome).join(' e ') + '. Zere esses meses antes de desmarcar a atividade.');
       const v = { nome, contato: $('#f-contato').value.trim(), whatsapp: w, cnpj: $('#f-cnpj').value.trim(), abertura: $('#f-ab').value, atividades: at, limiteProprio: lp };
       if (novo) est.clientes.push(Object.assign({ id: novoId(), receitas: {}, cobrancas: {} }, v)); else Object.assign(c, v);
-      if (salvar()) avisar('Cliente salvo.'); fechar(); render();
+      if (salvar()) avisar('Cliente salvo.'); fechar(); if (novo && aba !== 'pend') ir('clientes'); else render();
     };
-    if (!novo) $('#f-del').onclick = () => { if (confirm(`Excluir ${c.nome} e todos os meses lançados? Não dá para desfazer.`)) { est.clientes = est.clientes.filter(x => x !== c); salvar(); fechar(); render(); } };
+    if (!novo) $('#f-del').onclick = () => { if (confirm(`Excluir ${c.nome} e todos os meses lançados? Não dá para desfazer.`)) { est.clientes = est.clientes.filter(x => x !== c); salvar(); fechar(); if (aba === 'ficha') ir(volta); else render(); } };
   }
   const tagDas = (c, k) => { const s = k && DAS[(c.das || {})[k]]; return !k ? '<span class="dica">Não havia</span>' : s ? `<span class="tag ${s[0]}">${s[1]}</span>` : '<span class="tag">Sem informação</span>'; };
   const opDas = (v) => [['', 'Sem informação'], ['pago', 'Pago'], ['aberto', 'Em aberto']].map(([k, n]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${n}</option>`).join('');
   const grava = (obj, k, v) => { if (v) obj[k] = v; else delete obj[k]; };
 
-  function ficha(c) {
-    const so = SIT.estado === 'consulta' ? 'disabled' : '', meses = Array.from({ length: 12 }, (_, i) => ano + '-' + pad(i + 1)).filter(k => !c.abertura || k >= c.abertura), r = MF.resumoAno(c, ano), das = c.das || {};
-    const d = abrir(`<form><h2>${esc(c.nome)}</h2><div class="barra" style="margin-bottom:8px"><p style="margin-right:auto">Total de ${ano}: <b class="num">${MF.fmt(r.total)}</b>${r.limite ? ` de <span class="num">${MF.fmt(r.limite)}</span>` : ''}</p><div><label for="fc-ano">Ano</label><select id="fc-ano">${anos().map(a => `<option ${a === ano ? 'selected' : ''}>${a}</option>`).join('')}</select></div></div>
-      ${meses.length ? `<div class="rolar" style="max-height:44vh;overflow-y:auto"><table><thead><tr><th>Mês</th><th class="d">Faturamento</th><th>DAS</th><th>Vencimento</th></tr></thead><tbody>${meses.map(k => `<tr><td>${MF.MESES[+k.slice(5) - 1]}</td><td class="d num">${c.receitas[k] ? MF.fmt(MF.somaMes(c.receitas[k])) : 'Falta'}</td><td><select data-das="${k}" aria-label="DAS de ${MF.nomeMes(k)}" ${so}>${opDas(das[k])}</select></td><td class="num">${dataBR(MF.vencimentoDAS(k))}</td></tr>`).join('')}</tbody></table></div>` : '<p>O MEI ainda não estava aberto neste ano.</p>'}
-      <div class="grade" style="margin-top:14px"><div><label for="fc-dasn">DASN de ${ano} entregue em</label><input type="date" id="fc-dasn" min="${ano}-01-01" value="${esc((c.dasn || {})[ano])}" ${so}></div><label class="marcar" style="align-self:end"><input type="checkbox" id="fc-per" ${c.perdao ? 'checked' : ''} ${so}>Teve dívida perdoada pela LC 238/2026</label></div>
-      <div class="pe"><button type="button" class="esq" id="fc-ext" ${r.informados ? '' : 'disabled'}>Imprimir extrato do cliente</button><button type="button" data-x>Fechar</button>${so ? '' : '<button class="pri">Salvar</button>'}</div></form>`);
-    const guarda = () => { if (so) return; c.das = c.das || {}; c.dasn = c.dasn || {}; $$('[data-das]', d).forEach(s => grava(c.das, s.dataset.das, s.value)); grava(c.dasn, ano, $('#fc-dasn').value); c.perdao = $('#fc-per').checked; salvar(); };
-    $('#fc-ano').onchange = (e) => { e.stopPropagation(); guarda(); ano = +e.target.value; render(); ficha(c); };
-    $('#fc-ext').onclick = () => { guarda(); extrato(c); };
-    $('form', d).onsubmit = (e) => { e.preventDefault(); guarda(); fechar(); render(); avisar('Ficha salva.'); };
+  /** A ficha grava na hora e só repinta o que mudou, para não tirar o foco de quem está preenchendo. */
+  function mudouFicha(el) {
+    const c = cli(atual); if (aba !== 'ficha' || !c || SIT.estado === 'consulta') return false;
+    if (el.dataset.das) grava(c.das = c.das || {}, el.dataset.das, el.value);
+    else if (el.id === 'fc-dasn') { if (!el.validity.valid) return true; grava(c.dasn = c.dasn || {}, ano, el.value); }
+    else if (el.id === 'fc-per') c.perdao = el.checked;
+    else return false;
+    if (salvar()) avisar('Salvo.'); $('#fc-pend').innerHTML = etiquetas(MF.pendencias(c, HOJE)); menu(); return true;
   }
 
   function extrato(c) {
@@ -513,7 +634,7 @@ td select{min-width:142px}
 
   function cobrar(c, seq) {
     const tel = MF.telefone(c.whatsapp);
-    const d = abrir(`<form>${seq ? `<p class="dica num">${seq.n} de ${seq.de}</p>` : ''}<h2>Cobrar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><textarea class="msg" id="m-txt">${esc(MF.mensagem(c, comp, LIC.escritorio))}</textarea>${tel ? '' : '<div class="aviso">Este cliente está sem WhatsApp válido. Copie a mensagem ou complete o cadastro.</div>'}<div class="pe"><button type="button" data-x class="esq">Fechar</button>${seq ? '<button type="button" id="m-pula">Próximo</button>' : ''}<button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
+    const d = abrir(`<form>${seq ? `<p class="dica num">${seq.n} de ${seq.de}</p>` : ''}<h2>Cobrar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><div class="zap"><textarea class="msg" id="m-txt">${esc(MF.mensagem(c, comp, LIC.escritorio))}</textarea></div>${tel ? '' : `<div class="aviso">${LIC.demo ? 'O cliente é fictício, então aqui só dá para copiar. No seu painel, um botão abre o WhatsApp com a mensagem pronta.' : 'Este cliente está sem WhatsApp válido. Copie a mensagem ou complete o cadastro.'}</div>`}<div class="pe"><button type="button" data-x class="esq">Fechar</button>${seq ? '<button type="button" id="m-pula">Próximo</button>' : ''}<button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
     if (seq) $('#m-pula').onclick = seq.seguir;
     const marca = () => { (c.cobrancas = c.cobrancas || {})[comp] = HOJE; salvar(); render(); };
     $('#m-cop').onclick = async () => { await copiar($('#m-txt').value); marca(); };
@@ -522,23 +643,24 @@ td select{min-width:142px}
 
   function avisarcli(c) {
     const tel = MF.telefone(c.whatsapp);
-    const d = abrir(`<form><h2>Avisar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><textarea class="msg" id="m-txt">${esc(MF.avisoLimite(c, ano, LIC.escritorio))}</textarea><p class="dica">Confira os valores antes de enviar.</p><div class="pe"><button type="button" data-x class="esq">Fechar</button><button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
+    const d = abrir(`<form><h2>Avisar ${esc(c.nome)}</h2><label for="m-txt">Mensagem</label><div class="zap"><textarea class="msg" id="m-txt">${esc(MF.avisoLimite(c, ano, LIC.escritorio))}</textarea></div><p class="dica">Confira os valores antes de enviar.</p><div class="pe"><button type="button" data-x class="esq">Fechar</button><button type="button" id="m-cop">Copiar</button>${tel ? '<button class="pri">Abrir no WhatsApp</button>' : ''}</div></form>`);
     $('#m-cop').onclick = () => copiar($('#m-txt').value);
     $('form', d).onsubmit = (e) => { e.preventDefault(); if (!tel) return; window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent($('#m-txt').value), '_blank', 'noopener'); fechar(); };
   }
 
-  function lancar(c) {
-    const kd = MF.dasPedido(c, comp), cs = MF.campos(c), r = c.receitas[comp] || {}, br = (v) => v === undefined ? '' : (v / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-    const d = abrir(`<form><h2>${esc(c.nome)}, ${MF.nomeMes(comp)}</h2><label for="l-txt">Cole a resposta do cliente</label><textarea id="l-txt" rows="3" placeholder="A 1.500, B 800, DAS pago"></textarea><div class="pe" style="margin:8px 0 0;justify-content:flex-start"><button type="button" id="l-ler">Ler valores</button></div><div id="l-av" class="aviso" hidden></div><div class="grade" style="margin-top:14px">${cs.map(k => `<div><label for="l-${k.chave}">${k.letra}) ${k.texto}</label><input id="l-${k.chave}" inputmode="decimal" value="${br(r[k.chave])}"></div>`).join('')}${kd ? `<div class="todo"><label for="l-das">DAS de ${MF.nomeMes(kd)}</label><select id="l-das">${opDas((c.das || {})[kd])}</select></div>` : ''}</div><p style="margin-top:14px">Total: <b class="num" id="l-tot"></b></p><div class="pe">${c.receitas[comp] ? '<button type="button" class="perigo esq" id="l-del">Apagar este mês</button>' : ''}<button type="button" data-x>Cancelar</button><button class="pri">Conferi, salvar</button></div></form>`);
+  function lancar(c, mes) {
+    const cp = mes || comp;
+    const kd = MF.dasPedido(c, cp), cs = MF.campos(c), r = c.receitas[cp] || {}, br = (v) => v === undefined ? '' : (v / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    const d = abrir(`<form><h2>${esc(c.nome)}, ${MF.nomeMes(cp)}</h2><div class="lados"><div><label for="l-txt">Cole a resposta do cliente</label><div class="zap"><textarea id="l-txt" rows="4" placeholder="A 1.500, B 800, DAS pago"></textarea></div><div class="pe" style="margin:8px 0 0;justify-content:flex-start"><button type="button" id="l-ler">Ler valores</button></div><div id="l-av" class="aviso" role="status" hidden></div></div><div class="comanda"><div class="grade">${cs.map(k => `<div><label for="l-${k.chave}">${k.letra}) ${k.texto}</label><input id="l-${k.chave}" inputmode="decimal" value="${br(r[k.chave])}"></div>`).join('')}${kd ? `<div class="todo"><label for="l-das">DAS de ${MF.nomeMes(kd)}</label><select id="l-das">${opDas((c.das || {})[kd])}</select></div>` : ''}</div><p class="soma">Total do mês <b class="num" id="l-tot"></b></p></div></div><div class="pe">${c.receitas[cp] ? '<button type="button" class="perigo esq" id="l-del">Apagar este mês</button>' : ''}<button type="button" data-x>Cancelar</button><button class="pri">Conferi, salvar</button></div></form>`);
     const av = (t, k) => { const o = $('#l-av'); o.textContent = t; o.className = 'aviso ' + (k || ''); o.hidden = !t; };
     const total = () => { $('#l-tot').textContent = MF.fmt(cs.reduce((s, k) => s + (MF.lerValor($('#l-' + k.chave).value) || 0), 0)); };
-    $('#l-ler').onclick = () => { const p = MF.lerResposta(c, $('#l-txt').value); cs.forEach(k => { if (p.valores[k.chave] !== undefined) $('#l-' + k.chave).value = br(p.valores[k.chave]); }); if (kd && p.das) $('#l-das').value = p.das; av(p.avisos.join(' ') || 'Li todos os valores. Confira antes de salvar.', p.ok ? (p.avisos.length ? '' : 'bom') : 'ruim'); total(); };
-    $('.grade', d).oninput = total; total();
-    if ($('#l-del')) $('#l-del').onclick = () => { if (confirm('Apagar os valores deste mês?')) { delete c.receitas[comp]; salvar(); fechar(); render(); } };
+    $('#l-ler').onclick = () => { const p = MF.lerResposta(c, $('#l-txt').value); cs.forEach(k => { if (p.valores[k.chave] !== undefined) $('#l-' + k.chave).value = br(p.valores[k.chave]); }); if (kd && p.das) $('#l-das').value = p.das; cs.forEach(k => { const i = $('#l-' + k.chave); i.classList.remove('lido'); void i.offsetWidth; if (p.valores[k.chave] !== undefined) i.classList.add('lido'); }); av(p.avisos.join(' ') || 'Li todos os valores. Confira antes de salvar.', p.ok ? (p.avisos.length ? '' : 'bom') : 'ruim'); total(); };
+    $('.grade', d).oninput = total; total(); $('#l-txt').addEventListener('paste', () => setTimeout(() => $('#l-ler').click()));
+    if ($('#l-del')) $('#l-del').onclick = () => { if (confirm('Apagar os valores deste mês?')) { delete c.receitas[cp]; salvar(); fechar(); render(); } };
     $('form', d).onsubmit = (e) => {
       e.preventDefault(); const v = {};
       for (const k of cs) { const t = $('#l-' + k.chave).value.trim(), n = MF.lerValor(t); if (t === '' || n === null) { av(`Preencha a linha ${k.letra} com um valor. Use 0 se não houve venda.`, 'ruim'); $('#l-' + k.chave).focus(); return; } v[k.chave] = n; }
-      c.receitas[comp] = v; if (kd) grava(c.das = c.das || {}, kd, $('#l-das').value); if (salvar()) avisar('Mês salvo.'); fechar(); render(); const bt = $(`[data-a="lancar"][data-id="${c.id}"]`); if (bt) bt.closest('tr').classList.add('novo');
+      c.receitas[cp] = v; if (kd) grava(c.das = c.das || {}, kd, $('#l-das').value); if (salvar()) avisar('Mês salvo.'); recente = c.id; fechar(); render();
     };
   }
 
@@ -558,18 +680,20 @@ td select{min-width:142px}
   }
 
   /** Roteiro da demonstração: usa as mesmas telas do painel, com um cliente que ainda não respondeu. */
-  const noMes = () => { aba = 'mes'; comp = '2026-12'; render(); return ativosEm(comp).find(c => !c.receitas[comp]); };
+  const noMes = () => { comp = '2026-12'; ir('mes'); return ativosEm(comp).find(c => !c.receitas[comp]); }, passo = (n) => { const b = $(`[data-a=guia${n}]`); if (b) b.classList.add('feito'); };
   const ACOES = {
-    guia1() { const c = noMes(); if (c) cobrar(c); else avisar('Todos já responderam. Clique em Recomeçar para voltar ao início.'); },
-    guia2() { const c = noMes(); if (!c) return avisar('Todos já responderam. Clique em Recomeçar para voltar ao início.'); lancar(c); $('#l-txt').value = MF.campos(c).map((k, i) => `${k.letra.toLowerCase()} ${['3.200', '1 mil'][i] || '0'}`).join(', ') + '. DAS pago'; $('#l-ler').click(); },
-    guia3() { aba = 'pend'; render(); },
-    recomecar() { if (!LIC.demo) return; est = exemplo(); salvar(); aba = 'pend'; comp = '2026-12'; ano = 2026; render(); avisar('Demonstração reiniciada.'); },
-    novo: () => formCliente(), editar: (c) => formCliente(c), cobrar: (c) => cobrar(c), sequencia, ficha, lancar, avisarcli, imprimir,
+    guia1() { const c = noMes(); passo(1); if (c) cobrar(c); else avisar('Todos já responderam. Clique em Recomeçar para voltar ao início.'); },
+    guia2() { comp = '2026-12'; ir('pend'); const c = ativosEm(comp).find(x => !x.receitas[comp]); passo(2); if (!c) return avisar('Todos já responderam. Clique em Recomeçar para voltar ao início.'); lancar(c); $('#l-txt').value = MF.campos(c).map((k, i) => `${k.letra.toLowerCase()} ${['3.200', '1 mil'][i] || '0'}`).join(', ') + '. DAS pago'; $('#l-ler').click(); },
+    guia3() { passo(3); ano = 2026; const c = cli('d1') || est.clientes[0]; if (c) { volta = 'pend'; ACOES.ficha(c); } else ir('pend'); },
+    recomecar() { if (!LIC.demo) return; est = exemplo(); salvar(); comp = '2026-12'; ano = 2026; filtro = 'todos'; $$('.passos .feito').forEach(b => b.classList.remove('feito')); ir('pend'); avisar('Demonstração reiniciada.'); },
+    ficha(c) { atual = c.id; ir('ficha'); }, extrato, vertudo() { tudo = !tudo; render(); }, filtro(c, b) { filtro = b.dataset.f; render(); const n = $(`[data-f=${filtro}]`); if (n) n.focus(); },
+    mesant() { mudaMes(-1); }, mesprox() { mudaMes(1); }, lancar: (c, b) => lancar(c, b.dataset.mes),
+    novo: () => formCliente(), editar: (c) => formCliente(c), cobrar: (c) => cobrar(c), sequencia, avisarcli, imprimir,
     modelo: () => baixar('modelo-clientes.csv', '\uFEFFnome;cnpj;whatsapp;atividade;abertura\r\nMaria Exemplo;;(62) 99999-0000;Comércio e serviços;03/2022\r\n', 'text/csv'),
     csv: () => arquivo('.csv,text/csv', (t) => {
       const r = MF.lerCSV(t), vagas = MAX - est.clientes.length, nomes = new Set(est.clientes.map(c => c.nome.toLowerCase()));
       const novos = r.clientes.filter(c => !nomes.has(c.nome.toLowerCase())), rep = r.clientes.length - novos.length, entra = novos.slice(0, vagas);
-      entra.forEach(c => est.clientes.push(Object.assign({ id: novoId(), contato: '', limiteProprio: null, receitas: {}, cobrancas: {} }, c))); if (entra.length) salvar(); aba = 'clientes'; render();
+      entra.forEach(c => est.clientes.push(Object.assign({ id: novoId(), contato: '', limiteProprio: null, receitas: {}, cobrancas: {} }, c))); if (entra.length) salvar(); ir('clientes');
       const msgs = [...r.erros]; if (rep) msgs.push(`${rep} já cadastrado(s), ignorado(s).`); if (novos.length > entra.length) msgs.push(`${CHEIO} ${novos.length - entra.length} ficaram de fora.`);
       const d = abrir(`<form><h2>${entra.length} cliente(s) importado(s)</h2>${msgs.length ? `<ul>${msgs.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p>Tudo certo com o arquivo.</p>'}<div class="pe"><button class="pri">Fechar</button></div></form>`); $('form', d).onsubmit = (e) => { e.preventDefault(); fechar(); };
     }),
@@ -582,21 +706,28 @@ td select{min-width:142px}
       if (!ok) return avisar('Este arquivo não é um backup válido do Mês Fechado.');
       if (s.clientes.length > MAX) return avisar('Este backup tem mais clientes do que cabem aqui. ' + CHEIO);
       if (est.clientes.length && !confirm(`Substituir os ${est.clientes.length} clientes atuais pelos ${s.clientes.length} do backup?`)) return;
-      est = s; salvar(); render(); avisar('Backup restaurado.');
+      est = s; if (LIC.demo) est.v = 2; salvar(); ir('pend'); avisar('Backup restaurado.');
     }),
-    apagar: () => { if (confirm('Apagar todos os clientes e meses deste navegador? Baixe um backup antes. Não dá para desfazer.')) { est = { v: 1, clientes: [], backup: null }; salvar(); render(); } }
+    apagar: () => { if (confirm('Apagar todos os clientes e meses deste navegador? Baixe um backup antes. Não dá para desfazer.')) { est = { v: est.v, clientes: [], backup: null }; salvar(); ir('pend'); } }
   };
+  function mudaMes(n) { const k = MF.somaMeses(comp, n); if (k < '2025-01' || k > '2028-12') return; comp = k; render(); $(n < 0 ? '[data-a=mesant]' : '[data-a=mesprox]').focus(); }
   function arquivo(tipos, cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = tipos; i.onchange = async () => { if (!i.files[0]) return; const b = await i.files[0].arrayBuffer(); let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { t = new TextDecoder('windows-1252').decode(b); } cb(t); }; i.click(); }
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.aba) { aba = b.dataset.aba; render(); $('#aba-' + aba).focus(); const t = $('#tela'); t.classList.remove('troca'); void t.offsetWidth; t.classList.add('troca'); }
+    if (b.dataset.aba) { ir(b.dataset.aba); const m = $('#aba-' + aba); if (m) m.focus({ preventScroll: true }); }
     else if ('x' in b.dataset) fechar();
     else if (SIT.estado === 'consulta' && ['novo', 'editar', 'csv', 'cobrar', 'sequencia', 'lancar', 'avisarcli'].includes(b.dataset.a)) avisar('A licença venceu. Você ainda pode consultar, imprimir, baixar planilhas e fazer backup. Para lançar meses novos, renove.');
-    else if (b.dataset.a) ACOES[b.dataset.a](b.dataset.id ? cli(b.dataset.id) : undefined);
+    else if (b.dataset.a) ACOES[b.dataset.a](b.dataset.id ? cli(b.dataset.id) : undefined, b);
   });
-  document.addEventListener('change', (e) => { if (e.target.id === 'comp' && /^\d{4}-\d{2}$/.test(e.target.value)) { comp = e.target.value; render(); } if (e.target.id === 'ano') { ano = +e.target.value; render(); } });
-  $('#lic').textContent = LIC.demo ? 'Versão de demonstração' : 'Licenciado para ' + LIC.escritorio + (LIC.validade ? ', até ' + dataBR(LIC.validade) : '');
+  document.addEventListener('input', (e) => { if ('busca' in e.target.dataset) { busca = e.target.value; filtrar(); } });
+  /** Valor do gráfico ao passar o mouse ou focar. O texto entra como textContent. */
+  const dg = $('#dica-g'), mostra = (el) => { if (!el) { dg.hidden = true; return; } const v = document.createElement('b'), t = document.createElement('span'); v.textContent = el.dataset.v; t.textContent = el.dataset.s; dg.replaceChildren(v, t); dg.hidden = false; const r = el.getBoundingClientRect(), i = $('i.f', el) || $('i', el), y = i ? i.getBoundingClientRect().top : r.bottom - 60, w = dg.offsetWidth; dg.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; dg.style.top = Math.max(8, y - dg.offsetHeight - 8) + 'px'; };
+  document.addEventListener('pointerover', (e) => mostra(e.target.closest && e.target.closest('[data-v]')));
+  document.addEventListener('focusin', (e) => mostra(e.target.closest('[data-v]')));
+  document.addEventListener('scroll', () => mostra(null), true);
+  document.addEventListener('change', (e) => { if (mudouFicha(e.target)) return; if (e.target.id === 'comp' && /^\d{4}-\d{2}$/.test(e.target.value)) { comp = e.target.value; render(); } if (e.target.id === 'ano') { ano = +e.target.value; render(); } });
+  $('#esc').textContent = LIC.escritorio; $('#lic').textContent = LIC.demo ? 'Versão de demonstração' : 'Licenciado para ' + LIC.escritorio + (LIC.validade ? ', até ' + dataBR(LIC.validade) : '');
   const faixa = { vencendo: LIC.teste ? `Teste grátis até ${dataBR(LIC.validade)}, com todos os recursos. Para continuar depois, fale com a gente pelo WhatsApp.` : `Sua licença vale até ${dataBR(LIC.validade)}. Para renovar, fale com a gente pelo WhatsApp da compra.`, tolerancia: `Sua licença venceu em ${dataBR(LIC.validade)}. O painel segue completo por 15 dias depois dessa data.`, consulta: `Licença vencida em ${dataBR(LIC.validade)}: modo consulta. Seus dados continuam aqui e podem ser vistos, impressos e baixados.` }[SIT.estado];
   if (LIC.teste && !SIT.dias && SIT.estado !== 'consulta') avisar('Último dia do teste.');
   if (faixa) $('#demo').textContent = faixa; $('#demo').hidden = !LIC.demo && !faixa;
